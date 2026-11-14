@@ -8,30 +8,19 @@
 -- and the later one won. Verified against the running compositor:
 --     hyprctl getoption input:kb_layout  -> "us,ir"
 --     hyprctl getoption input:kb_options -> "grp:alt_shift_toggle"
--- so keyboard.conf's `caps:super` has NOT been active.
---
--- You did not answer which behaviour you actually want, so this file
--- reproduces what your machine is DOING TODAY, not what keyboard.conf
--- appears to say. That is the conservative choice for a migration:
--- nothing changes under you. See the TODO below to get caps:super back.
+-- so keyboard.conf's `caps:super` was NOT active after the migration.
+-- It has since been re-enabled deliberately (Caps Lock acts as Super).
 -- =====================================================================
 
 hl.config({
     input = {
-        -- ---- from custom.conf (the winner at runtime) ----
         kb_layout  = "us,ir",
         kb_variant = "",
         kb_model   = "",
-        kb_options = "grp:alt_shift_toggle",
+        -- caps:super           -> Caps Lock acts as Super (for $mainMod binds)
+        -- grp:alt_shift_toggle -> Alt+Shift switches us <-> ir
+        kb_options = "caps:super,grp:alt_shift_toggle",
         kb_rules   = "",
-
-        -- TODO(decision): keyboard.conf asked for `caps:super`, which has been
-        -- dead since custom.conf started overriding it. XKB accepts both at
-        -- once. If you want the Caps->Super remap back alongside the layout
-        -- toggle, change kb_options to:
-        --     kb_options = "caps:super,grp:alt_shift_toggle"
-        -- If you no longer use the Persian layout, drop ",ir" from kb_layout
-        -- and the grp: option becomes pointless too.
 
         -- ---- from keyboard.conf (survived; custom.conf didn't mention these) ----
         numlock_by_default = true,
