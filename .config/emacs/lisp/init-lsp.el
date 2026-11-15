@@ -40,7 +40,6 @@
 
 ;;;; LSP — performance
 (setq read-process-output-max (* 3 1024 1024)) ; 3mb, rust-analyzer is chatty
-
 ;; GC only when idle: high threshold while typing, collect after 5s of idle,
 ;; so no mid-keystroke pauses. Replaces the fixed gc-cons-threshold.
 (use-package gcmh
@@ -71,8 +70,9 @@
          (eglot-managed-mode . eglot-inlay-hints-mode))
   :config
   (setq eglot-connect-timeout 60
-        ;; no JSON-RPC logging; set back to (:size 2000000 :format full) to debug
-        eglot-events-buffer-config '(:size 0 :format short)
+        ;; TEMP (2026-11-12): logging on to catch stale Rust diagnostics after
+        ;; save. Set back to (:size 0 :format short) when done.
+        eglot-events-buffer-config '(:size 2000000 :format short)
         eglot-sync-connect 10
         eglot-send-changes-idle-time 0.1)
   (setq-default eglot-workspace-configuration
@@ -174,11 +174,6 @@
         eldoc-box-offset '(16 16 16))
   ;; visible cursor inside the child frame (upstream sets cursor-type to nil)
   (setf (alist-get 'cursor-type eldoc-box-frame-parameters) 'box))
-;; distinct background so the frame reads as a popup on a TTY
-;; (setf (alist-get 'background-color eldoc-box-frame-parameters) "#223249")
-;; (set-face-attribute 'eldoc-box-body nil :background "#223249" :foreground "#DCD7BA")
-;; (set-face-attribute 'eldoc-box-border nil :background "#7E9CD8")
-;; (set-face-attribute 'child-frame-border nil :background "#7E9CD8"))
 
 (defun my/eldoc-box-offset (fn &rest args)
   (let ((eldoc-box-offset (if (display-graphic-p) '(16 16 16) '(2 2 1))))
