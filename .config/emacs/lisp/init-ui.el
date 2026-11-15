@@ -69,7 +69,8 @@
   (setq base16-theme-256-color-source 'colors)   ; MUST be before load-theme
   :config
   (condition-case err
-      (load-theme 'base16-kanagawa t)
+      ;; (load-theme 'base16-kanagawa t)
+      (load-theme 'base16-rose-pine)
     ;; (load-theme 'base16-soft-server)
     (error
      (mapc #'disable-theme custom-enabled-themes)
@@ -79,12 +80,6 @@
 ;; (load-theme 'sexy-light t)
 ;; (load-theme 'gruber-darker t)
 
-;; (use-package solarized-theme   ; provides solarized-gruvbox-light
-;;   :ensure t
-;;   :config (load-theme 'solarized-gruvbox-light t))
-;; (use-package tokyo-night
-;;   :ensure t
-;;   :config (load-theme 'tokyo-night))
 
 (defvar my/bg     "#0e0f1d" "Dimmed buffer background.")
 (defvar my/gutter "#0a0a14" "Dimmed chrome: gutter, mode line, tab bar.")
@@ -128,9 +123,14 @@
                         :background my/gutter :foreground "#686f9a")
     (centaur-tabs-headline-match)))
 
-(my/dim-ui)
+(defun my/maybe-dim-ui (&rest _)
+  "Apply `my/dim-ui' only while base16-kanagawa is the active theme."
+  (when (memq 'base16-kanagawa custom-enabled-themes)
+    (my/dim-ui)))
+
+(my/maybe-dim-ui)
 ;; re-apply whenever a theme is (re-)enabled, e.g. the treemacs re-enable
-(add-hook 'enable-theme-functions #'my/dim-ui)
+(add-hook 'enable-theme-functions #'my/maybe-dim-ui)
 
 (defun my/tty-transparent-bg (&optional frame)
   "Let the terminal's own background show through on TTY FRAMEs."
