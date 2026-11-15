@@ -43,7 +43,7 @@
   "SPC" '(execute-extended-command :which-key "M-x")
   "f f"   '(find-file :which-key "dired")
   "/"   '(consult-ripgrep :which-key "search project")
-  "e"    '(consult-flycheck :which-key "diagnostics")
+  "e"    '(my/consult-flycheck :which-key "diagnostics")
 
   ;; ClaudeCode
 

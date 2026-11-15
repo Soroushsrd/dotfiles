@@ -169,6 +169,19 @@
   :config (global-flycheck-eglot-mode 1))
 (use-package consult-flycheck :ensure t :after (consult flycheck))
 
+(defun my/consult-flycheck ()
+  "`consult-flycheck', first syncing flycheck in lsp-mode buffers.
+lsp-mode copies server diagnostics into flycheck from an idle hook, so
+right after the server publishes, flycheck's list can still be empty
+and `consult-flycheck' reports no errors. The lsp checker reads the
+diagnostics lsp-mode already holds, so a synchronous `flycheck-buffer'
+is cheap."
+  (interactive)
+  (when (and (bound-and-true-p lsp-managed-mode)
+             (bound-and-true-p flycheck-mode))
+    (flycheck-buffer))
+  (call-interactively #'consult-flycheck))
+
 
 ;;;; Dashboard
 (use-package dashboard
