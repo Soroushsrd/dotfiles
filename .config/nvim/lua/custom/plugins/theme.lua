@@ -1,6 +1,7 @@
 return {
   -- All colorscheme plugins as dependencies
   { 'loctvl842/monokai-pro.nvim' },
+  { 'kryptamine/gruber-darker-renaissance' },
   { 'EdenEast/nightfox.nvim' },
   { 'ricardoraposo/gruvbox-minor.nvim' },
   { 'sainnhe/gruvbox-material' },
@@ -128,6 +129,10 @@ return {
             },
           }
         ]],
+        },
+        {
+          name = 'Gruber-darker',
+          colorscheme = 'gruber-darker-renaissance',
         },
         -- TokyoNight (Transparent)
         {
