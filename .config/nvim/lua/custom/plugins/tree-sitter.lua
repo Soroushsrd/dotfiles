@@ -1,43 +1,67 @@
+-- nvim-treesitter `main` branch (the rewrite for Neovim 0.12+). It only installs
+-- parsers and queries; highlighting/indent are enabled per buffer below.
+-- Requires tree-sitter-cli (pacman: tree-sitter-cli), curl, tar and a C compiler.
+
+local ensure_installed = {
+  'bash', 'c', 'cpp', 'cmake', 'make', 'diff', 'html', 'xml', 'css', 'json', 'yaml', 'toml',
+  'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc',
+  'typescript', 'javascript', 'tsx', 'svelte',
+  'zig', 'go', 'gomod', 'gosum', 'rust', 'nu',
+}
+
+-- Filetypes that keep their non-treesitter indentexpr.
+local indent_disabled = { ruby = true, c = true, cpp = true }
+-- Filetypes that also keep regex (:syntax) highlighting alongside treesitter.
+local regex_highlight = { ruby = true }
+
+local function attach(buf, lang)
+  if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
+    return
+  end
+  local ft = vim.bo[buf].filetype
+  if regex_highlight[ft] then
+    vim.bo[buf].syntax = 'on'
+  end
+  if not indent_disabled[ft] then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
+end
+
 return { -- Highlight, edit, and navigate code
   'nvim-treesitter/nvim-treesitter',
-  branch = 'master', -- This configuration uses the legacy configs API.
-  event = { 'BufReadPost', 'BufNewFile' },
-  cmd = {
-    'TSInstall',
-    'TSBufEnable',
-    'TSBufDisable',
-    'TSBufToggle',
-    'TSModuleInfo',
-  },
+  branch = 'main',
+  lazy = false, -- main branch does not support lazy-loading
   build = ':TSUpdate',
-  main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-  -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-  opts = {
-    ensure_installed = {
-      'bash',
-      'c',
-      'cpp',
-      'cmake',
-      'diff',
-      'html',
-      'lua',
-      'luadoc',
-      'markdown',
-      'markdown_inline',
-      'query',
-      'vim',
-      'vimdoc',
-      'typescript',
-      'javascript',
-      'tsx',
-      'zig', 'go', 'gomod', 'rust', 'svelte', 'css', 'json',
-    },
-    -- Autoinstall languages that are not installed
-    auto_install = true,
-    highlight = {
-      enable = true,
-      additional_vim_regex_highlighting = { 'ruby' },
-    },
-    indent = { enable = true, disable = { 'ruby', 'c', 'cpp' } },
-  },
+  config = function()
+    local ts = require 'nvim-treesitter'
+    ts.setup()
+    ts.install(ensure_installed)
+
+    local available = {}
+    for _, lang in ipairs(ts.get_available()) do
+      available[lang] = true
+    end
+
+    vim.api.nvim_create_autocmd('FileType', {
+      group = vim.api.nvim_create_augroup('custom-treesitter', { clear = true }),
+      callback = function(args)
+        local lang = vim.treesitter.language.get_lang(args.match)
+        if not lang then
+          return
+        end
+        if vim.treesitter.language.add(lang) then
+          attach(args.buf, lang)
+        elseif available[lang] then
+          -- auto-install parsers for newly opened languages, then attach
+          ts.install(lang):await(function(err)
+            if not err then
+              vim.schedule(function()
+                attach(args.buf, lang)
+              end)
+            end
+          end)
+        end
+      end,
+    })
+  end,
 }
