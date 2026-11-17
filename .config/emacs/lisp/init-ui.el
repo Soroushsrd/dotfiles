@@ -70,7 +70,7 @@
   :config
   (condition-case err
       ;; (load-theme 'base16-kanagawa t)
-      (load-theme 'base16-rose-pine)
+      (load-theme 'base16-rose-pine t)
     ;; (load-theme 'base16-soft-server)
     (error
      (mapc #'disable-theme custom-enabled-themes)
