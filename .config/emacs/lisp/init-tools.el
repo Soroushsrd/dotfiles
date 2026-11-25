@@ -82,7 +82,10 @@
 
 (use-package diff-hl
   :ensure t
-  :hook (after-init . global-diff-hl-mode)
+  :hook ((after-init . global-diff-hl-mode)
+         ;; Refresh the gutter after commits, stages and checkouts.
+         (magit-pre-refresh . diff-hl-magit-pre-refresh)
+         (magit-post-refresh . diff-hl-magit-post-refresh))
   :config
   (add-hook 'diff-hl-mode-on-hook
             (lambda ()

@@ -55,10 +55,15 @@
 Returning nil means \"don't ask\"."
   (not (and buffer-file-name
             (file-in-directory-p buffer-file-name org-directory))))
-(use-package org-ql :ensure t)
+(use-package org-ql
+  :ensure t
+  :commands org-ql-search)              ; loaded on first use, not at startup
+
 (defun my/jobfeed-agenda ()
   "Show new jobs sorted by date."
   (interactive)
+  ;; Loading org runs its :config, which loads jobfeed (`jobfeed-file').
+  (require 'org)
   (org-ql-search jobfeed-file
     '(and (todo "NEW") (property "SCORE"))
     :sort '(date)))

@@ -89,14 +89,9 @@
                                         :hintLetBindings t)
                    :extendedHover (:enable t)
                    :codelens (:enable t))))
-  (add-to-list 'eglot-server-programs
-               '(rust-ts-mode . ("rust-analyzer")))
-  (add-to-list 'eglot-server-programs
-               '((tuareg-mode caml-mode) . ("ocamllsp")))
+  ;; rust-analyzer, ocamllsp and neocmakelsp come from eglot's defaults.
   (add-to-list 'eglot-server-programs
                '(typst-ts-mode . ("tinymist")))
-  (add-to-list 'eglot-server-programs
-               '(cmake-mode . ("neocmakelsp" "--stdio")))
   (add-to-list 'eglot-server-programs
                `((qml-ts-mode :language-id "qml")
                  . (,(or (executable-find "qmlls")

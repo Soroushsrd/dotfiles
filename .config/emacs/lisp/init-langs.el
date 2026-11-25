@@ -31,15 +31,10 @@
 ;; quickshell's qmldir files
 (add-to-list 'auto-mode-alist '("\\(?:\\`\\|/\\)qmldir\\'" . conf-unix-mode))
 
-(use-package go-mode
-  :ensure t
-  :mode "\\.go\\'"
-  :hook ((go-mode . my/go-setup)
-         (go-ts-mode . my/go-setup)
-         (go-dot-mod-mode . eglot-ensure)
-         (go-dot-work-mode . eglot-ensure)
-         (go-mod-ts-mode . eglot-ensure)
-         (go-work-ts-mode . eglot-ensure)))
+;;;; Go (built-in go-ts-mode; grammars: go, gomod, gowork)
+(add-hook 'go-ts-mode-hook #'my/go-setup)
+(add-hook 'go-mod-ts-mode-hook #'eglot-ensure)
+(add-hook 'go-work-ts-mode-hook #'eglot-ensure)
 
 (defun my/go-setup ()
   "Enable Go indentation, formatting, and language server support."
@@ -79,11 +74,8 @@
       (delete-file tmp))))
 (my/format-on-save #'my/dune-fmt-on-save 'dune-mode-hook)
 
-(use-package cmake-mode
-  :mode (("CMakeLists\\.txt\\'" . cmake-mode)
-         ("\\.cmake\\'" . cmake-mode)))
-
-(use-package toml-mode)
+;; CMake and TOML use the built-in cmake-ts-mode and toml-ts-mode, which
+;; register their own file associations.
 (use-package tla-ts-mode
   :vc (:url "https://github.com/Davidbrcz/tla-ts-mode" :rev :newest)
   :mode "\\.tla\\'"
@@ -193,7 +185,9 @@
 
 (require 'cargo-toml-helper)
 (setq cargo-toml-helper-show-inline-versions t)
-(add-hook 'toml-mode-hook #'cargo-toml-helper-setup)  ; also adds crate-name completion
+;; conf-toml-mode is the fallback if the toml grammar is ever missing.
+(dolist (hook '(toml-ts-mode-hook conf-toml-mode-hook))
+  (add-hook hook #'cargo-toml-helper-setup))  ; also adds crate-name completion
 
 ;;;; Auto-actions on save
 (my/format-on-save #'my/eglot-format-on-save
@@ -247,7 +241,7 @@
         (delete-file tmp)))))
 
 (my/format-on-save #'my/qml-fmt-on-save 'qml-ts-mode-hook)
-(add-hook 'cmake-mode-hook
+(add-hook 'cmake-ts-mode-hook
           (lambda () (add-hook 'after-save-hook #'my/auto-cmake-on-save nil t)))
 
 (provide 'init-langs)

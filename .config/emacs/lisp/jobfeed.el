@@ -83,9 +83,13 @@
 ;;; Keys ----------------------------------------------------------------
 
 ;; `b' is org-agenda-earlier by default, which does nothing useful in a tags
-;; view. Reclaiming it is safe here.
+;; view. Reclaiming it is safe here. Under evil the agenda's normal/motion
+;; state maps win over `org-agenda-mode-map', so bind it there too.
 (with-eval-after-load 'org-agenda
-  (define-key org-agenda-mode-map (kbd "b") #'jobfeed-open-url))
+  (define-key org-agenda-mode-map (kbd "b") #'jobfeed-open-url)
+  (with-eval-after-load 'evil
+    (evil-define-key '(normal motion) org-agenda-mode-map
+      (kbd "b") #'jobfeed-open-url)))
 
 (provide 'jobfeed)
 ;;; jobfeed.el ends here

@@ -95,6 +95,7 @@
   "o c" '(org-capture :which-key "capture")
   "o n" '((lambda () (interactive) (org-agenda nil "n")) :which-key "weekly view")
   "o t" '((lambda () (interactive) (find-file "~/org/tasks.org")) :which-key "tasks file")
+  "o j" '(my/jobfeed-agenda :which-key "new jobs by date")
 
   ;; Terminal
   "t t" '(my/vterm-toggle :which-key "toggle vterm")
@@ -129,10 +130,6 @@
       (kbd "M-j") #'evil-window-down
       (kbd "M-k") #'evil-window-up
       (kbd "M-l") #'evil-window-right)))
-
-(add-hook 'prog-mode-hook
-          (lambda ()
-            (local-set-key (kbd "RET") #'newline-and-indent)))
 
 ;;;; which-key
 (use-package which-key

@@ -2,7 +2,6 @@
 
 ;;; Code:
 ;;;; Tabs
-(setq switch-to-buffer-obey-display-actions nil)
 (use-package centaur-tabs
   :demand
   :init
@@ -58,6 +57,10 @@
   :after dired)
 
 ;;;; Theme + modeline
+;; Libraries the vendored themes in themes/ build on: autothemer for kanagawa
+;; and mito-laser, doom-themes for doom-rose-pine*. Loaded by those themes.
+(use-package autothemer :defer t)
+(use-package doom-themes :defer t)
 ;; for kanagawa only
 ;; (use-package autothemer
 ;;   :ensure t)

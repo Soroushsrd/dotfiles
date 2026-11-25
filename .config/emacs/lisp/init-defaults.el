@@ -15,7 +15,6 @@
       scroll-margin 20
       scroll-conservatively 50
       scroll-preserve-screen-position t
-      select-enable-clipboard t
       select-enable-primary t
       confirm-kill-emacs nil)
 
@@ -23,7 +22,6 @@
 (setq auto-revert-verbose nil)
 (delete-selection-mode 1)
 (electric-pair-mode 1)
-(show-paren-mode 1)
 (setq show-paren-delay 0)
 
 (recentf-mode 1)
