@@ -3,17 +3,13 @@
 ;;; Code:
 (use-package codex
   :vc (:url "https://github.com/benthamite/codex"))
-;;;; PDF
+;;;; E-books
 (use-package reader
   :ensure nil
   :if (locate-library "reader")
   :load-path "~/.config/emacs/elpa/emacs-reader"
   :mode ("\\.\\(epub\\|mobi\\|fb2\\|cbz\\|xps\\)\\'" . reader-mode))
 
-(use-package saveplace-pdf-view
-  :ensure t
-  :after pdf-tools
-  :init (save-place-mode 1))
 ;;;; ClaudeCode
 (use-package eat
   :commands (eat eat-other-window))
@@ -196,7 +192,7 @@
 (use-package markdown-mode
   :ensure t
   :mode ("README\\.md\\'" . gfm-mode)
-  :init (setq markdown-command "multimarkdown")
+  :init (setq markdown-command "pandoc")
   :bind (:map markdown-mode-map
               ("C-c C-e" . markdown-do)))
 

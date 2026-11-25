@@ -16,7 +16,7 @@
 ;; - Display crate features
 ;; - Inline overlays with version information
 ;; - Update dependencies to latest versions
-;; - Integration with company-mode for completion
+;; - Crate-name completion (`completion-at-point', works with corfu)
 
 ;;; Code:
 
@@ -125,12 +125,14 @@
 ;;; Buffer parsing functions
 
 (defun cargo-toml-helper--in-dependencies-section-p ()
-  "Check if point is in a dependencies section."
+  "Check if point is in a dependencies section.
+Only the nearest section header above point counts, so a [features] table
+after [dependencies] is not treated as dependencies."
   (save-excursion
     (beginning-of-line)
-    (let ((section-regex "^\\[\\(dependencies\\|dev-dependencies\\|build-dependencies\\)\\]"))
-      (and (not (looking-at "^\\["))
-           (re-search-backward section-regex nil t)))))
+    (and (not (looking-at "\\["))
+         (re-search-backward "^\\[" nil t)
+         (looking-at "\\[\\(dependencies\\|dev-dependencies\\|build-dependencies\\)\\]"))))
 
 (defun cargo-toml-helper--get-dependency-at-point ()
   "Get the dependency name and version at point."
@@ -312,32 +314,55 @@
                     latest
                     current-version)))))))))))
 
-;;; Company integration
+;;; Completion
 
-(defun cargo-toml-helper-company-backend (command &optional arg &rest ignored)
-  "Company backend for crate name completion."
-  (interactive (list 'interactive))
-  (cl-case command
-    (interactive (company-begin-backend 'cargo-toml-helper-company-backend))
-    (prefix (and (derived-mode-p 'toml-mode 'conf-toml-mode)
-                 (cargo-toml-helper--in-dependencies-section-p)
-                 (company-grab-symbol)))
-    (candidates
-     (cons :async
-           (lambda (callback)
-             (let ((url (format "https://crates.io/api/v1/crates?q=%s&per_page=10" arg))
-                   (url-request-extra-headers '(("User-Agent" . "Emacs cargo-toml-helper"))))
-               (url-retrieve
-                url
-                (lambda (status)
-                  (goto-char (point-min))
-                  (when (re-search-forward "\n\n" nil t)
-                    (let* ((json-data (json-read))
-                           (crates (gethash "crates" json-data))
-                           (names (mapcar (lambda (c) (gethash "name" c))
-                                          (append crates nil))))
-                      (funcall callback names))))
-                nil t)))))))
+(defvar cargo-toml-helper--search-cache (make-hash-table :test 'equal)
+  "Crate names returned by the crates.io search, keyed by query.")
+
+(defun cargo-toml-helper--search-crates (query)
+  "Return crate names crates.io finds for QUERY, or nil on failure.
+Blocks for at most 2 seconds.  Successful results are cached per QUERY."
+  (or (gethash query cargo-toml-helper--search-cache)
+      (let* ((url-request-extra-headers
+              '(("User-Agent" . "Emacs cargo-toml-helper")))
+             (buf (ignore-errors
+                    (url-retrieve-synchronously
+                     (format "https://crates.io/api/v1/crates?q=%s&per_page=20"
+                             (url-hexify-string query))
+                     t t 2)))
+             names)
+        (when buf
+          (unwind-protect
+              (with-current-buffer buf
+                (goto-char (point-min))
+                (when (re-search-forward "\n\n" nil t)
+                  (ignore-errors
+                    (setq names (mapcar (lambda (c) (gethash "name" c))
+                                        (gethash "crates" (json-parse-buffer)))))))
+            (kill-buffer buf)))
+        (when names
+          (puthash query names cargo-toml-helper--search-cache))
+        names)))
+
+(defun cargo-toml-helper-completion-at-point ()
+  "Complete a crate name being typed at the start of a dependency line.
+The candidates are whatever crates.io's search returns for the text typed
+so far (at least 2 characters), re-queried as the text changes."
+  (let ((beg (save-excursion (skip-chars-backward "a-zA-Z0-9_-") (point)))
+        (end (save-excursion (skip-chars-forward "a-zA-Z0-9_-") (point))))
+    (when (and (save-excursion (goto-char beg) (bolp))
+               (cargo-toml-helper--in-dependencies-section-p))
+      (list beg end
+            ;; The table ignores the completion style's string (orderless
+            ;; passes "") and queries with the buffer text instead.
+            (lambda (string pred action)
+              (let ((query (buffer-substring-no-properties beg (max beg (point)))))
+                (complete-with-action
+                 action
+                 (and (>= (length query) 2)
+                      (cargo-toml-helper--search-crates query))
+                 string pred)))
+            :exclusive 'no))))
 
 ;;; Minor mode
 
@@ -361,10 +386,14 @@
         ;; Enable the mode
         (when cargo-toml-helper-show-inline-versions
           (cargo-toml-helper-refresh-inline-versions))
-        (add-hook 'after-save-hook #'cargo-toml-helper-refresh-inline-versions nil t))
+        (add-hook 'after-save-hook #'cargo-toml-helper-refresh-inline-versions nil t)
+        (add-hook 'completion-at-point-functions
+                  #'cargo-toml-helper-completion-at-point nil t))
     ;; Disable the mode
     (cargo-toml-helper--clear-overlays)
-    (remove-hook 'after-save-hook #'cargo-toml-helper-refresh-inline-versions t)))
+    (remove-hook 'after-save-hook #'cargo-toml-helper-refresh-inline-versions t)
+    (remove-hook 'completion-at-point-functions
+                 #'cargo-toml-helper-completion-at-point t)))
 
 ;;;###autoload
 (defun cargo-toml-helper-setup ()

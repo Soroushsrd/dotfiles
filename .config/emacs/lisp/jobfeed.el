@@ -6,17 +6,22 @@
 
 (defvar jobfeed-file (expand-file-name "~/org/jobs.org"))
 
+;; This file adds to `org-todo-keyword-faces' and `org-agenda-custom-commands'
+;; rather than replacing them, so it must be loaded after init-org.el sets
+;; them (it is required at the end of org's :config there).
+
 ;;; Faces ---------------------------------------------------------------
 
 ;; State at a glance, the way elfeed distinguishes unread. Kanagawa palette.
-(setq org-todo-keyword-faces
-      '(("NEW"       . (:foreground "#7fb4ca" :weight bold))
-        ("APPLIED"   . (:foreground "#e6c384" :weight bold))
-        ("CALLBACK"  . (:foreground "#98bb6c" :weight bold))
-        ("INTERVIEW" . (:foreground "#e46876" :weight bold))
-        ("OFFER"     . (:foreground "#957fb8" :weight bold))
-        ("REJECTED"  . (:foreground "#727169"))
-        ("SKIP"      . (:foreground "#54546d"))))
+(dolist (face
+         '(("NEW"       . (:foreground "#7fb4ca" :weight bold))
+           ("APPLIED"   . (:foreground "#e6c384" :weight bold))
+           ("CALLBACK"  . (:foreground "#98bb6c" :weight bold))
+           ("INTERVIEW" . (:foreground "#e46876" :weight bold))
+           ("OFFER"     . (:foreground "#957fb8" :weight bold))
+           ("REJECTED"  . (:foreground "#727169"))
+           ("SKIP"      . (:foreground "#54546d"))))
+  (add-to-list 'org-todo-keyword-faces face t))
 
 ;;; Sorting by score ----------------------------------------------------
 
@@ -48,31 +53,32 @@
 ;; Scoping org-agenda-files inside each command matters: adding jobs.org to
 ;; the global list would drop several hundred job entries into your normal
 ;; agenda, which you do not want.
-(setq org-agenda-custom-commands
-      `(("j" . "Jobs")
+(dolist (cmd
+         `(("j" . "Jobs")
 
-        ("jn" "New postings, best first"
-         tags-todo "TODO=\"NEW\""
-         ((org-agenda-files (list jobfeed-file))
-          (org-agenda-overriding-header "New postings")
-          (org-agenda-cmp-user-defined #'jobfeed-cmp-score)
-          (org-agenda-sorting-strategy '(user-defined-down))
-          (org-agenda-prefix-format '((tags . "  ")))))
+           ("jn" "New postings, best first"
+            tags-todo "TODO=\"NEW\""
+            ((org-agenda-files (list jobfeed-file))
+             (org-agenda-overriding-header "New postings")
+             (org-agenda-cmp-user-defined #'jobfeed-cmp-score)
+             (org-agenda-sorting-strategy '(user-defined-down))
+             (org-agenda-prefix-format '((tags . "  ")))))
 
-        ("ja" "In flight"
-         tags-todo "TODO=\"APPLIED\"|TODO=\"CALLBACK\"|TODO=\"INTERVIEW\""
-         ((org-agenda-files (list jobfeed-file))
-          (org-agenda-overriding-header "Applications in flight")))
+           ("ja" "In flight"
+            tags-todo "TODO=\"APPLIED\"|TODO=\"CALLBACK\"|TODO=\"INTERVIEW\""
+            ((org-agenda-files (list jobfeed-file))
+             (org-agenda-overriding-header "Applications in flight")))
 
-        ("jr" "Rust and compilers only"
-         tags-todo "TODO=\"NEW\""
-         ((org-agenda-files (list jobfeed-file))
-          (org-agenda-overriding-header "Rust / compiler roles")
-          (org-agenda-cmp-user-defined #'jobfeed-cmp-score)
-          (org-agenda-sorting-strategy '(user-defined-down))
-          ;; Regexp filter over the headline, applied on top of the score gate
-          ;; the fetcher already did.
-          (org-agenda-filter-by-regexp "rust\\|compiler\\|llvm\\|embedded")))))
+           ("jr" "Rust and compilers only"
+            tags-todo "TODO=\"NEW\""
+            ((org-agenda-files (list jobfeed-file))
+             (org-agenda-overriding-header "Rust / compiler roles")
+             (org-agenda-cmp-user-defined #'jobfeed-cmp-score)
+             (org-agenda-sorting-strategy '(user-defined-down))
+             ;; Regexp filter over the headline, applied on top of the score gate
+             ;; the fetcher already did.
+             (org-agenda-filter-by-regexp "rust\\|compiler\\|llvm\\|embedded")))))
+  (add-to-list 'org-agenda-custom-commands cmd t))
 
 ;;; Keys ----------------------------------------------------------------
 

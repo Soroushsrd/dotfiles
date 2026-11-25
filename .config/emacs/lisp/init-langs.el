@@ -1,6 +1,19 @@
 ;; init-langs.el -*- lexical-binding: t; -*-
 
 ;;;; Code:
+;;;; Format on save
+;; Each formatter is added to `before-save-hook' buffer-locally from its mode
+;; hook, so saving a buffer only runs the formatter for that buffer's mode.
+(defun my/format-on-save (fn &rest mode-hooks)
+  "Run FN before saving buffers whose major mode runs one of MODE-HOOKS."
+  (dolist (hook mode-hooks)
+    (add-hook hook (lambda () (add-hook 'before-save-hook fn nil t)))))
+
+(defun my/eglot-format-on-save ()
+  "Format the buffer through its eglot server, if it has one."
+  (when (and (fboundp 'eglot-managed-p) (eglot-managed-p))
+    (eglot-format-buffer)))
+
 ;;;; Language modes
 ;;;; QML / quickshell
 (defun my/qml-setup ()
@@ -28,17 +41,13 @@
          (go-mod-ts-mode . eglot-ensure)
          (go-work-ts-mode . eglot-ensure)))
 
-(defun my/go-before-save ()
-  "Format Go source using gopls, leaving import organization manual."
-  (when (eglot-managed-p)
-    (eglot-format-buffer)))
-
 (defun my/go-setup ()
   "Enable Go indentation, formatting, and language server support."
   (setq-local tab-width 8
               indent-tabs-mode t
               flycheck-eglot-exclusive t)
-  (add-hook 'before-save-hook #'my/go-before-save -10 t)
+  ;; gopls formats; import organization stays manual.
+  (add-hook 'before-save-hook #'my/eglot-format-on-save -10 t)
   (eglot-ensure))
 ;;;; OCaml
 (use-package tuareg
@@ -55,15 +64,9 @@
   :config
   (setq utop-command "opam exec -- dune utop . -- -emacs"))
 
-(defun my/ocaml-fmt-on-save ()
-  "Format the current OCaml buffer via eglot (ocamllsp → ocamlformat)."
-  (when (and (derived-mode-p 'tuareg-mode)
-             (eglot-managed-p))
-    (eglot-format)))
-(add-hook 'before-save-hook #'my/ocaml-fmt-on-save)
+;; OCaml formats via eglot (ocamllsp → ocamlformat), see "Format on save".
 (defun my/dune-fmt-on-save ()
   "Format dune files via `dune format-dune-file'."
-  (when (derived-mode-p 'dune-mode)
     (let ((tmp (make-temp-file "dune-fmt")))
       (unwind-protect
           (when (zerop (call-process-region (point-min) (point-max)
@@ -73,8 +76,8 @@
               (erase-buffer)
               (insert-file-contents tmp)
               (goto-char (min pos (point-max)))))
-        (delete-file tmp)))))
-(add-hook 'before-save-hook #'my/dune-fmt-on-save)
+      (delete-file tmp))))
+(my/format-on-save #'my/dune-fmt-on-save 'dune-mode-hook)
 
 (use-package cmake-mode
   :mode (("CMakeLists\\.txt\\'" . cmake-mode)
@@ -97,12 +100,7 @@
   (typst-ts-watch-options '("--open"))     ; C-c C-c w: live-recompile + open PDF
   (typst-ts-mode-enable-raw-blocks-highlight t))
 
-(defun my/typst-fmt-on-save ()
-  "Format the current Typst buffer via eglot (tinymist → typstyle)."
-  (when (and (derived-mode-p 'typst-ts-mode)
-             (eglot-managed-p))
-    (eglot-format)))
-(add-hook 'before-save-hook #'my/typst-fmt-on-save)
+;; Typst formats via eglot (tinymist → typstyle), see "Format on save".
 
 
 ;;;; Lean 4
@@ -132,8 +130,7 @@
 
 (defun my/lean4-fmt-on-save ()
   "Format the current Lean buffer via lean-fmt's language server."
-  (when (and (derived-mode-p 'lean4-mode)
-             (bound-and-true-p lsp-managed-mode)
+  (when (and (bound-and-true-p lsp-managed-mode)
              (lsp-feature? "textDocument/formatting"))
     (lsp-format-buffer)))
 
@@ -168,7 +165,7 @@
       :priority 0
       :add-on? t
       :initialization-options (lambda () (list :debounceMs 150))))
-    (add-hook 'before-save-hook #'my/lean4-fmt-on-save))
+    (my/format-on-save #'my/lean4-fmt-on-save 'lean4-mode-hook))
   (with-eval-after-load 'evil
     (evil-define-key 'normal lean4-mode-map
       (kbd "K") #'lsp-describe-thing-at-point)))
@@ -183,13 +180,11 @@
   (setq racket-show-functions '(racket-show-echo-area))) ; hints in echo area, not overlays
 
 ;;;; Local lisp
-(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (defun my/elisp-format-on-save ()
-  "Formats lisp code on save."
+  "Re-indent the whole buffer (emacs-lisp-mode only, not *scratch*)."
   (when (eq major-mode 'emacs-lisp-mode)
     (indent-region (point-min) (point-max))))
-
-(add-hook 'before-save-hook #'my/elisp-format-on-save)
+(my/format-on-save #'my/elisp-format-on-save 'emacs-lisp-mode-hook)
 
 (require 'cpp-templates)
 (setq cpp-template-author-name "Soroosh Sardashti"
@@ -198,26 +193,20 @@
 
 (require 'cargo-toml-helper)
 (setq cargo-toml-helper-show-inline-versions t)
-(add-hook 'toml-mode-hook #'cargo-toml-helper-setup)
-(with-eval-after-load 'company
-  (add-to-list 'company-backends 'cargo-toml-helper-company-backend))
+(add-hook 'toml-mode-hook #'cargo-toml-helper-setup)  ; also adds crate-name completion
 
 ;;;; Auto-actions on save
-(defun my/rust-fmt-on-save ()
-  "Format the current Rust buffer in place via eglot (rust-analyzer)."
-  (when (and (derived-mode-p 'rust-ts-mode 'rustic-mode)
-             (eglot-managed-p))
-    (eglot-format)))
-(defun my/clang-fmt-on-save ()
-  "Run eglot-format on save for C/C++ buffers."
-  (when (and (derived-mode-p 'c-mode 'c++-mode 'c-ts-mode 'c++-ts-mode)
-             (eglot-managed-p))
-    (eglot-format)))
+(my/format-on-save #'my/eglot-format-on-save
+                   'rust-ts-mode-hook 'rustic-mode-hook             ; rust-analyzer
+                   'c-mode-hook 'c++-mode-hook                      ; clangd
+                   'c-ts-mode-hook 'c++-ts-mode-hook
+                   'tuareg-mode-hook                                ; ocamllsp
+                   'typst-ts-mode-hook)                             ; tinymist
 
 (defun my/racket-fmt-on-save ()
   "Indent whole Racket buffer on save."
-  (when (derived-mode-p 'racket-mode)
-    (indent-region (point-min) (point-max))))
+  (indent-region (point-min) (point-max)))
+(my/format-on-save #'my/racket-fmt-on-save 'racket-mode-hook)
 
 (defun my/auto-cmake-on-save ()
   "Regenerate build files when CMakeLists.txt is saved."
@@ -245,7 +234,7 @@
 
 (defun my/qml-fmt-on-save ()
   "Format the current QML buffer via qmlformat."
-  (when (and (derived-mode-p 'qml-ts-mode) my/qmlformat)
+  (when my/qmlformat
     (let ((tmp (make-temp-file "qmlfmt" nil ".qml")))
       (unwind-protect
           (progn
@@ -257,11 +246,9 @@
                 (goto-char (min pos (point-max))))))
         (delete-file tmp)))))
 
-(add-hook 'before-save-hook #'my/qml-fmt-on-save)
-(add-hook 'before-save-hook #'my/rust-fmt-on-save)
-(add-hook 'after-save-hook #'my/auto-cmake-on-save)
-(add-hook 'before-save-hook #'my/clang-fmt-on-save)
-(add-hook 'before-save-hook #'my/racket-fmt-on-save)
+(my/format-on-save #'my/qml-fmt-on-save 'qml-ts-mode-hook)
+(add-hook 'cmake-mode-hook
+          (lambda () (add-hook 'after-save-hook #'my/auto-cmake-on-save nil t)))
 
 (provide 'init-langs)
 ;;; init-langs.el ends here

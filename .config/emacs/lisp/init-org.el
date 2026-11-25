@@ -19,7 +19,7 @@
         org-return-follows-link t
         org-log-done 'time
         org-log-into-drawer t
-        org-confirm-babel-evaluate nil
+        org-confirm-babel-evaluate #'my/org-confirm-babel-evaluate
         org-startup-with-inline-images t
         ;; refile
         org-refile-targets '((org-agenda-files . (:maxlevel . 3)))
@@ -46,9 +46,15 @@
                         (org-deadline-warning-days 7)))
             (todo "PROG" ((org-agenda-overriding-header "In Progress")))
             (todo "TODO" ((org-agenda-overriding-header "Next Up")
-                          (org-agenda-max-entries 10))))))))
+                          (org-agenda-max-entries 10)))))))
+  ;; Adds the "j" agenda views and job-state faces to the settings above.
+  (require 'jobfeed))
 
-(require 'jobfeed)
+(defun my/org-confirm-babel-evaluate (_lang _body)
+  "Ask before running a code block unless the file is under `org-directory'.
+Returning nil means \"don't ask\"."
+  (not (and buffer-file-name
+            (file-in-directory-p buffer-file-name org-directory))))
 (use-package org-ql :ensure t)
 (defun my/jobfeed-agenda ()
   "Show new jobs sorted by date."

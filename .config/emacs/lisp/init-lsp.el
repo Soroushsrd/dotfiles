@@ -70,9 +70,8 @@
          (eglot-managed-mode . eglot-inlay-hints-mode))
   :config
   (setq eglot-connect-timeout 60
-        ;; TEMP (2026-11-12): logging on to catch stale Rust diagnostics after
-        ;; save. Set back to (:size 0 :format short) when done.
-        eglot-events-buffer-config '(:size 2000000 :format short)
+        ;; Logging off. To debug a server: '(:size 2000000 :format short)
+        eglot-events-buffer-config '(:size 0 :format short)
         eglot-sync-connect 10
         eglot-send-changes-idle-time 0.1)
   (setq-default eglot-workspace-configuration
@@ -134,16 +133,22 @@
 
 (with-eval-after-load 'eglot
   (defvar-local my/inlay-refresh-timer nil)
-  (defun my/force-inlay-refresh ()
+  (defun my/force-inlay-refresh (buf)
+    "Re-request inlay hints for all of BUF, dropping stale ones.
+Uses eglot's internal `eglot--update-hints-1'; recheck it after eglot updates."
+    (when (buffer-live-p buf)
+      (with-current-buffer buf
+        (setq my/inlay-refresh-timer nil)
     (when (and (bound-and-true-p eglot-inlay-hints-mode)
                (eglot-managed-p))
-      ;; clear stale hints on the whole buffer, then re-request the visible window
-      (eglot--update-hints-1 (point-min) (point-max))))
+          (eglot--update-hints-1 (point-min) (point-max))))))
   (defun my/schedule-inlay-refresh (&rest _)
+    ;; Idle timers fire in whatever buffer is current then, so pass the
+    ;; edited buffer explicitly.
     (when (timerp my/inlay-refresh-timer)
       (cancel-timer my/inlay-refresh-timer))
     (setq my/inlay-refresh-timer
-          (run-with-idle-timer 0.5 nil #'my/force-inlay-refresh)))
+          (run-with-idle-timer 0.5 nil #'my/force-inlay-refresh (current-buffer))))
   (add-hook 'eglot-managed-mode-hook
             (lambda ()
               (add-hook 'after-change-functions

@@ -36,8 +36,7 @@
 (let ((opam-bin (expand-file-name "~/.opam/default/bin"))
       (opam-lib (expand-file-name "~/.opam/default/lib")))
   (when (file-directory-p opam-bin)
-    (add-to-list 'exec-path opam-bin)
-    (setenv "PATH" (concat opam-bin path-separator (getenv "PATH")))
+    (my/add-to-path opam-bin)
     (setenv "OPAM_SWITCH_PREFIX" (expand-file-name "~/.opam/default"))
     (setenv "CAML_LD_LIBRARY_PATH"
             (concat opam-lib "/stublibs" path-separator

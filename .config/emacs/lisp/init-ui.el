@@ -22,7 +22,7 @@
   (centaur-tabs-mode t)
   (centaur-tabs-change-fonts my/font-family 110)  ; function call goes here
   (centaur-tabs-headline-match)
-  (centaur-tabs-group-by-projectile-project)
+  ;; The default `centaur-tabs-buffer-groups' already groups by project.el project.
   (defun centaur-tabs-hide-tab (x)
     (let ((name (format "%s" x)))
       (or (string-prefix-p "*" name)
@@ -161,7 +161,7 @@
 
 (use-package flycheck
   :ensure t
-  :hook (prog-mode . global-flycheck-mode))
+  :hook (after-init . global-flycheck-mode))
 
 (use-package flycheck-eglot
   :ensure t
@@ -214,8 +214,6 @@ is cheap."
       (kbd "f") #'elfeed)))
 
 (setq initial-buffer-choice (lambda () (get-buffer-create "*dashboard*")))
-(when (require 'escape-dashboard nil t)
-  (add-hook 'emacs-startup-hook #'escape t))
 (with-eval-after-load 'dashboard
   (set-face-attribute 'dashboard-items-face nil :foreground 'unspecified))
 

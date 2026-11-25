@@ -41,7 +41,7 @@
 (my/leader-def
   ;; Top-level
   "SPC" '(execute-extended-command :which-key "M-x")
-  "f f"   '(find-file :which-key "dired")
+ "f f" '(find-file :which-key "find file")
   "/"   '(consult-ripgrep :which-key "search project")
   "e"    '(my/consult-flycheck :which-key "diagnostics")
 

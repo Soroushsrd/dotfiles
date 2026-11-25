@@ -4,18 +4,25 @@
 (setq explicit-shell-file-name "/bin/bash")
 ;;; Custom file — keep machine-generated junk out of init.el
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-(add-to-list 'custom-theme-load-path (expand-file-name "~/.config/emacs/themes/"))
-(add-to-list 'load-path              (expand-file-name "~/.config/emacs/themes/"))
+(add-to-list 'custom-theme-load-path (expand-file-name "themes/" user-emacs-directory))
+(add-to-list 'load-path              (expand-file-name "themes/" user-emacs-directory))
 (load custom-file 'noerror)
-(let ((dir (expand-file-name "~/.local/share/nvim/mason/bin")))
-  (add-to-list 'exec-path dir)
-  (setenv "PATH" (concat dir ":" (getenv "PATH"))))
-(let ((dir (expand-file-name "~/.local/bin")))
-  (add-to-list 'exec-path dir)
-  (setenv "PATH" (concat dir ":" (getenv "PATH"))))
-(let ((dir (expand-file-name "~/.cargo/bin")))   ; emacs-lsp-booster
-  (add-to-list 'exec-path dir)
-  (setenv "PATH" (concat dir ":" (getenv "PATH"))))
+
+(defun my/add-to-path (dir)
+  "Prepend DIR to `exec-path' and $PATH when DIR exists and isn't there yet.
+Emacs launched from the desktop doesn't inherit the login shell's PATH."
+  (let ((dir (expand-file-name dir)))
+    (when (file-directory-p dir)
+      (add-to-list 'exec-path dir)
+      (unless (member dir (split-string (or (getenv "PATH") "") path-separator))
+        (setenv "PATH" (concat dir path-separator (getenv "PATH")))))))
+
+;; Later entries end up first on PATH.
+(dolist (dir '("~/.local/share/nvim/mason/bin"
+               "~/.local/bin"
+               "~/.cargo/bin"      ; emacs-lsp-booster
+               "~/.elan/bin"))     ; lean, lake
+  (my/add-to-path dir))
 
 
 ;;;; Package setup
@@ -39,17 +46,13 @@
   "Load FILE from the lisp/ subdirectory of 'user-emacs-directory'."
   (load (expand-file-name (concat "lisp/" file) user-emacs-directory)
         nil 'nomessage))
-(add-to-list 'load-path (expand-file-name "~/.config/emacs/lisp/"))
+(add-to-list 'load-path (expand-file-name "lisp/" user-emacs-directory))
 ;; order matters
 (my/load "init-defaults")
-(my/load "init-treesit")   
+(my/load "init-treesit")
 (my/load "init-evil")
 (my/load "init-lsp")
 (my/load "init-org")
-(load (expand-file-name "lisp/escape-dashboard.el" user-emacs-directory) t t)
 (my/load "init-ui")
 (my/load "init-tools")
 (my/load "init-langs")
-
-(with-eval-after-load 'evil
-  (evil-set-initial-state 'escape-mode 'emacs))

@@ -1,7 +1,5 @@
 elpa/
 elpa-*/
-custom.el
-lisp/escape-dashboard.el
 straight/
 eln-cache/
 *.elc
@@ -33,7 +31,6 @@ elfeed/data/
 tree-sitter/
 projects
 places.eld
-escape-progress.el
 
 # lsp-mode session state (per machine)
 .lsp-session-v1
