@@ -15,22 +15,6 @@
     (eglot-format-buffer)))
 
 ;;;; Language modes
-;;;; QML / quickshell
-(defun my/qml-setup ()
-  "Buffer-local tweaks for QML."
-  (setq-local electric-indent-chars '(?\n ?\( ?\) ?{ ?} ?\[ ?\] ?\; ?,)))
-
-(use-package qml-ts-mode
-  :vc (:url "https://github.com/xhcoding/qml-ts-mode" :rev :newest)
-  :ensure t
-  :mode "\\.qml\\'"
-  :hook (qml-ts-mode . my/qml-setup)
-  :config
-  (setq qml-ts-mode-indent-offset 4))
-
-;; quickshell's qmldir files
-(add-to-list 'auto-mode-alist '("\\(?:\\`\\|/\\)qmldir\\'" . conf-unix-mode))
-
 ;;;; Go (built-in go-ts-mode; grammars: go, gomod, gowork)
 (add-hook 'go-ts-mode-hook #'my/go-setup)
 (add-hook 'go-mod-ts-mode-hook #'eglot-ensure)
@@ -44,35 +28,6 @@
   ;; gopls formats; import organization stays manual.
   (add-hook 'before-save-hook #'my/eglot-format-on-save -10 t)
   (eglot-ensure))
-;;;; OCaml
-(use-package tuareg
-  :mode (("\\.mli?\\'" . tuareg-mode)
-         ("\\.eliomi?\\'" . tuareg-mode))
-  :config
-  (setq tuareg-indent-align-with-first-arg t
-        tuareg-match-patterns-aligned t))
-
-(use-package dune)  ; dune / dune-project files
-
-(use-package utop
-  :hook (tuareg-mode . utop-minor-mode)
-  :config
-  (setq utop-command "opam exec -- dune utop . -- -emacs"))
-
-;; OCaml formats via eglot (ocamllsp → ocamlformat), see "Format on save".
-(defun my/dune-fmt-on-save ()
-  "Format dune files via `dune format-dune-file'."
-    (let ((tmp (make-temp-file "dune-fmt")))
-      (unwind-protect
-          (when (zerop (call-process-region (point-min) (point-max)
-                                            "dune" nil `((:file ,tmp) nil) nil
-                                            "format-dune-file"))
-            (let ((pos (point)))
-              (erase-buffer)
-              (insert-file-contents tmp)
-              (goto-char (min pos (point-max)))))
-      (delete-file tmp))))
-(my/format-on-save #'my/dune-fmt-on-save 'dune-mode-hook)
 
 ;; CMake and TOML use the built-in cmake-ts-mode and toml-ts-mode, which
 ;; register their own file associations.
@@ -162,14 +117,6 @@
     (evil-define-key 'normal lean4-mode-map
       (kbd "K") #'lsp-describe-thing-at-point)))
 
-;;;; Racket
-(use-package racket-mode
-  :if (executable-find "racket")
-  :mode ("\\.rkt\\'" . racket-mode)
-  :hook ((racket-mode . racket-xp-mode)          ; background check + xref + eldoc
-         (racket-repl-mode . racket-xp-mode))
-  :config
-  (setq racket-show-functions '(racket-show-echo-area))) ; hints in echo area, not overlays
 
 ;;;; Local lisp
 (defun my/elisp-format-on-save ()
@@ -194,13 +141,7 @@
                    'rust-ts-mode-hook 'rustic-mode-hook             ; rust-analyzer
                    'c-mode-hook 'c++-mode-hook                      ; clangd
                    'c-ts-mode-hook 'c++-ts-mode-hook
-                   'tuareg-mode-hook                                ; ocamllsp
                    'typst-ts-mode-hook)                             ; tinymist
-
-(defun my/racket-fmt-on-save ()
-  "Indent whole Racket buffer on save."
-  (indent-region (point-min) (point-max)))
-(my/format-on-save #'my/racket-fmt-on-save 'racket-mode-hook)
 
 (defun my/auto-cmake-on-save ()
   "Regenerate build files when CMakeLists.txt is saved."
@@ -223,24 +164,6 @@
                                     (eglot-managed-p))
                            (eglot-reconnect (eglot-current-server)))))))))))
 
-(defvar my/qmlformat (or (executable-find "qmlformat")
-                         (executable-find "qmlformat6")))
-
-(defun my/qml-fmt-on-save ()
-  "Format the current QML buffer via qmlformat."
-  (when my/qmlformat
-    (let ((tmp (make-temp-file "qmlfmt" nil ".qml")))
-      (unwind-protect
-          (progn
-            (write-region (point-min) (point-max) tmp nil 'silent)
-            (when (zerop (call-process my/qmlformat nil nil nil "-i" tmp))
-              (let ((pos (point)))
-                (erase-buffer)
-                (insert-file-contents tmp)
-                (goto-char (min pos (point-max))))))
-        (delete-file tmp)))))
-
-(my/format-on-save #'my/qml-fmt-on-save 'qml-ts-mode-hook)
 (add-hook 'cmake-ts-mode-hook
           (lambda () (add-hook 'after-save-hook #'my/auto-cmake-on-save nil t)))
 

@@ -31,9 +31,6 @@ Emacs launched from the desktop doesn't inherit the login shell's PATH."
       '(("gnu"    . "https://elpa.gnu.org/packages/")
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
         ("melpa"  . "https://melpa.org/packages/")))
-;; Racket autoloads require the optional Racket runtime even at activation.
-(unless (executable-find "racket")
-  (setq package-load-list (cons '(racket-mode nil) package-load-list)))
 (package-initialize)
 (unless package-archive-contents (package-refresh-contents))
 

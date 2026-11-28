@@ -3,12 +3,6 @@
 ;;; Code:
 (use-package codex
   :vc (:url "https://github.com/benthamite/codex"))
-;;;; E-books
-(use-package reader
-  :ensure nil
-  :if (locate-library "reader")
-  :load-path "~/.config/emacs/elpa/emacs-reader"
-  :mode ("\\.\\(epub\\|mobi\\|fb2\\|cbz\\|xps\\)\\'" . reader-mode))
 
 ;;;; ClaudeCode
 (use-package eat

@@ -40,15 +40,17 @@
 
 ;;;; LSP — performance
 (setq read-process-output-max (* 3 1024 1024)) ; 3mb, rust-analyzer is chatty
+
 ;; GC only when idle: high threshold while typing, collect after 5s of idle,
 ;; so no mid-keystroke pauses. Replaces the fixed gc-cons-threshold.
-(use-package gcmh
-  :ensure t
-  :hook (emacs-startup . gcmh-mode)
-  :config
-  (setq gcmh-high-cons-threshold (* 128 1024 1024)
-        gcmh-idle-delay 'auto
-        gcmh-auto-idle-delay-factor 10))
+;; (use-package gcmh
+;;   :ensure t
+;;   :hook (emacs-startup . gcmh-mode)
+;;   :config
+;;   (setq gcmh-high-cons-threshold (* 128 1024 1024)
+;;         gcmh-idle-delay 'auto
+;;         gcmh-auto-idle-delay-factor 10))
+
 ;;;; Snippets — Eglot only advertises LSP snippetSupport when yasnippet is
 ;;;; loaded. With it, completing a function inserts `foo(arg1, arg2)' with
 ;;;; TAB-able placeholders instead of just `foo'.
@@ -61,10 +63,8 @@
   :hook ((rustic-mode  . eglot-ensure)
          (rust-ts-mode . eglot-ensure)
          (c-mode       . eglot-ensure)
-         (tuareg-mode  . eglot-ensure)
          (c++-mode     . eglot-ensure)
          (c-ts-mode    . eglot-ensure)
-         (qml-ts-mode  . eglot-ensure)
          (c++-ts-mode  . eglot-ensure)
          (typst-ts-mode . eglot-ensure)
          (eglot-managed-mode . eglot-inlay-hints-mode))
@@ -82,22 +82,10 @@
                                :parameterHints (:enable t)
                                :chainingHints (:enable t)
                                :lifetimeElisionHints (:enable "skip_trivial")))
-                  :ocamllsp
-                  (:inlayHints
-                   (:hintFunctionParams t
-                                        :hintPatternVariables t
-                                        :hintLetBindings t)
-                   :extendedHover (:enable t)
-                   :codelens (:enable t))))
-  ;; rust-analyzer, ocamllsp and neocmakelsp come from eglot's defaults.
+                  ))
+  ;; rust-analyzer and neocmakelsp come from eglot's defaults.
   (add-to-list 'eglot-server-programs
                '(typst-ts-mode . ("tinymist")))
-  (add-to-list 'eglot-server-programs
-               `((qml-ts-mode :language-id "qml")
-                 . (,(or (executable-find "qmlls")
-                         (executable-find "qmlls6")
-                         "qmlls")
-                    "-E")))
   (add-to-list 'eglot-server-programs
                '((c-mode c++-mode c-ts-mode c++-ts-mode) .
                  ("clangd"
@@ -108,7 +96,6 @@
                   "--header-insertion-decorators=1"
                   "--fallback-style=llvm"
                   "--query-driver=/usr/bin/g++-*,/usr/bin/clang++-*"))))
-
 
 ;; Wrap every eglot server in emacs-lsp-booster (cargo install
 ;; --git https://github.com/blahgeek/emacs-lsp-booster): it buffers the
@@ -134,8 +121,8 @@ Uses eglot's internal `eglot--update-hints-1'; recheck it after eglot updates."
     (when (buffer-live-p buf)
       (with-current-buffer buf
         (setq my/inlay-refresh-timer nil)
-    (when (and (bound-and-true-p eglot-inlay-hints-mode)
-               (eglot-managed-p))
+        (when (and (bound-and-true-p eglot-inlay-hints-mode)
+                   (eglot-managed-p))
           (eglot--update-hints-1 (point-min) (point-max))))))
   (defun my/schedule-inlay-refresh (&rest _)
     ;; Idle timers fire in whatever buffer is current then, so pass the

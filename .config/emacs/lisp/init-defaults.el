@@ -30,17 +30,6 @@
 (setq display-line-numbers-type 'absolute)
 (global-display-line-numbers-mode)
 
-;;;; opam
-(let ((opam-bin (expand-file-name "~/.opam/default/bin"))
-      (opam-lib (expand-file-name "~/.opam/default/lib")))
-  (when (file-directory-p opam-bin)
-    (my/add-to-path opam-bin)
-    (setenv "OPAM_SWITCH_PREFIX" (expand-file-name "~/.opam/default"))
-    (setenv "CAML_LD_LIBRARY_PATH"
-            (concat opam-lib "/stublibs" path-separator
-                    opam-lib "/ocaml/stublibs" path-separator
-                    opam-lib "/ocaml"))))
-
 ;;;; Fonts
 ;; (defvar my/font-family "Robotomono Nerd Font Propo")
 (defvar my/font-family "JetBrainsMono Nerd Font")
@@ -90,14 +79,14 @@
   (setq project-find-functions
         (cons 'project-try-vc (remq 'project-try-vc project-find-functions)))
   (setq project-vc-extra-root-markers
-        '("go.mod" "go.work" "dune-project" "mix.exs" "build.zig" "compile_commands.json" ".project"))
+        '("go.mod" "go.work"  "mix.exs" "build.zig" "compile_commands.json" ".project"))
   ;; Modules must be found before VC (including modules inside a monorepo).
   (defun my/project-find-go (dir)
     "Find the nearest Go module or workspace containing DIR."
     (when-let* ((root (locate-dominating-file
-                      dir (lambda (parent)
-                            (or (file-exists-p (expand-file-name "go.mod" parent))
-                                (file-exists-p (expand-file-name "go.work" parent)))))))
+                       dir (lambda (parent)
+                             (or (file-exists-p (expand-file-name "go.mod" parent))
+                                 (file-exists-p (expand-file-name "go.work" parent)))))))
       (cons 'go-module root)))
   (cl-defmethod project-root ((project (head go-module)))
     (cdr project))
