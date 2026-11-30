@@ -20,6 +20,20 @@ return {
     priority = 1000,
     dependencies = { 'RRethy/base16-nvim' },
     config = function()
+      -- Sonokai paints the focused tab (TabLineSel) with a bright red background,
+      -- which makes cokeline's red "has errors" filename unreadable. Replace it
+      -- with muted greys from the active sonokai style's own palette.
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        group = vim.api.nvim_create_augroup('SonokaiTabline', { clear = true }),
+        pattern = 'sonokai',
+        callback = function()
+          local conf = vim.fn['sonokai#get_configuration']()
+          local p = vim.fn['sonokai#get_palette'](conf.style, conf.colors_override)
+          vim.api.nvim_set_hl(0, 'TabLine', { fg = p.grey[1], bg = p.bg1[1] })
+          vim.api.nvim_set_hl(0, 'TabLineSel', { fg = p.fg[1], bg = p.bg4[1], bold = true })
+        end,
+      })
+
       local themes = {
         --- Gruvbox
         {

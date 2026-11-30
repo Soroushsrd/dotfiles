@@ -47,7 +47,9 @@ return {
           text = function(buffer)
             return buffer.unique_prefix
           end,
-          fg = get_hex('Comment', 'fg'),
+          fg = function()
+            return get_hex('Comment', 'fg')
+          end,
           italic = true,
         },
         {
@@ -68,7 +70,9 @@ return {
           text = function(buffer)
             return buffer.is_modified and '● ' or ''
           end,
-          fg = get_hex('DiagnosticInfo', 'fg'),
+          fg = function()
+            return get_hex('DiagnosticInfo', 'fg')
+          end,
           bold = true,
         },
         {
