@@ -5,10 +5,12 @@ return {
   { 'EdenEast/nightfox.nvim' },
   { 'ricardoraposo/gruvbox-minor.nvim' },
   { 'sainnhe/gruvbox-material' },
+  { 'sainnhe/sonokai' },
   { 'morhetz/gruvbox', name = 'gruvbox' },
   { 'folke/tokyonight.nvim' },
   { 'scottmckendry/cyberdream.nvim', name = 'cyberdream' },
   { 'rebelot/kanagawa.nvim', name = 'kanagawa' },
+  { 'rose-pine/neovim', name = 'rose-pine' },
   { 'luisiacc/gruvbox-baby', name = 'gruvbox-baby' },
   { 'maxmx03/solarized.nvim', name = 'solarized' },
   { 'RRethy/base16-nvim' },
@@ -35,18 +37,6 @@ return {
       })
 
       local themes = {
-        --- Gruvbox
-        {
-          name = 'Gruvbox',
-          colorscheme = 'gruvbox',
-          before = [[
-            vim.o.background = 'light'
-            vim.g.gruvbox_italic = 1
-            vim.g.gruvbox_bold = 1
-            vim.g.gruvbox_transparent_bg = 1
-            vim.g.gruvbox_contrast_light = 'soft'
-          ]],
-        },
         -- Gruvbox Material
         {
           name = 'Gruvbox Material',
@@ -70,7 +60,7 @@ return {
           colorscheme = 'monokai-pro',
           before = [[
             require('monokai-pro').setup {
-              transparent_background = true,
+              transparent_background = false,
               filter = 'classic',
               dim_inactive= false,
               background_clear = {
@@ -87,25 +77,9 @@ return {
           colorscheme = 'cyberdream',
           before = [[
             require('cyberdream').setup({
-              transparent = true,
               italic_comments = true,
               cache = true,
             })
-          ]],
-        },
-        -- Nightfox: Duskfox (Transparent)
-        {
-          name = 'Duskfox',
-          colorscheme = 'duskfox',
-          before = [[
-            require('nightfox').setup {
-              options = {
-                transparent = true,
-                terminal_colors = true,
-                dim_inactive = false,
-                module_default = true,
-              },
-            }
           ]],
         },
 
@@ -120,6 +94,50 @@ return {
           before = [[ 
           vim.g.gruvbox_baby_background_color = "dark" 
           vim.g.gruvbox_baby_transparent_mode = 1
+          ]],
+        },
+        -- Nightfox: Duskfox
+        {
+          name = 'Duskfox',
+          colorscheme = 'duskfox',
+          before = [[
+            require('nightfox').setup {
+              options = {
+                transparent = false,
+                terminal_colors = true,
+                dim_inactive = false,
+                module_default = true,
+              },
+            }
+          ]],
+        },
+
+        {
+          name = 'Terafox',
+          colorscheme = 'terafox',
+          before = [[
+            require('nightfox').setup {
+              options = {
+                transparent = false,
+                terminal_colors = true,
+                dim_inactive = false,
+                module_default = true,
+              },
+            }
+          ]],
+        },
+        {
+          name = 'Nightfox',
+          colorscheme = 'nightfox',
+          before = [[
+            require('nightfox').setup {
+              options = {
+                transparent = false,
+                terminal_colors = true,
+                dim_inactive = false,
+                module_default = true,
+              },
+            }
           ]],
         },
         {
@@ -144,6 +162,50 @@ return {
           }
         ]],
         },
+        -- Sonokai variants
+        {
+          name = 'Sonokai Atlantis',
+          colorscheme = 'sonokai',
+          before = [[
+            vim.o.termguicolors = true
+            -- vim.g.sonokai_transparent_background = 1
+            vim.g.sonokai_float_style = 'dim'
+            vim.g.sonokai_menu_selection_background = 'green'
+            vim.g.sonokai_style = 'atlantis'
+            vim.g.sonokai_enable_italic = 1
+            vim.g.sonokai_better_performance = 1
+          ]],
+          after = [[ vim.o.background = 'dark' ]],
+        },
+        {
+          name = 'Sonokai Maia',
+          colorscheme = 'sonokai',
+          before = [[
+            vim.o.termguicolors = true
+            vim.g.sonokai_style = 'maia'
+            -- vim.g.sonokai_transparent_background = 1
+            vim.g.sonokai_float_style = 'dim'
+            vim.g.sonokai_menu_selection_background = 'green'
+            vim.g.sonokai_enable_italic = 1
+            vim.g.sonokai_better_performance = 1
+          ]],
+          after = [[ vim.o.background = 'dark' ]],
+        },
+        {
+          name = 'Sonokai Andromeda',
+          colorscheme = 'sonokai',
+          before = [[
+            vim.o.termguicolors = true
+            vim.g.sonokai_style = 'andromeda'
+            -- vim.g.sonokai_transparent_background = 1
+            vim.g.sonokai_float_style = 'dim'
+            vim.g.sonokai_menu_selection_background = 'green'
+            vim.g.sonokai_enable_italic = 1
+            vim.g.sonokai_better_performance = 1
+          ]],
+          after = [[ vim.o.background = 'dark' ]],
+        },
+        { name = 'Rose pine', colorscheme = 'rose-pine' },
         {
           name = 'Gruber-darker',
           colorscheme = 'gruber-darker-renaissance',
@@ -195,6 +257,31 @@ return {
           after = [[
             vim.o.background = 'light'
             vim.o.termguicolors = true
+          ]],
+        },
+        {
+          name = 'Gruvbox',
+          colorscheme = 'gruvbox',
+          before = [[
+            vim.o.background = 'light'
+            vim.g.gruvbox_italic = 1
+            vim.g.gruvbox_bold = 1
+            vim.g.gruvbox_transparent_bg = 1
+            vim.g.gruvbox_contrast_light = 'soft'
+          ]],
+        },
+        {
+          name = 'Dawnfox',
+          colorscheme = 'dawnfox',
+          before = [[
+            require('nightfox').setup {
+              options = {
+                transparent = false,
+                terminal_colors = true,
+                dim_inactive = false,
+                module_default = true,
+              },
+            }
           ]],
         },
       }

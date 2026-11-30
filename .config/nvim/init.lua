@@ -5,7 +5,7 @@ vim.cmd 'colorscheme spaceduck'
 --   highlight NonText guibg=NONE ctermbg=NONE
 -- ]]
 
-vim.g.neovide_opacity = 0.95
+-- vim.g.neovide_opacity = 0.85
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 vim.g.have_nerd_font = true
