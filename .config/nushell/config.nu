@@ -24,3 +24,4 @@ $env.path ++= [($nu.home-dir | path join ".elan" "bin")]
 
 alias nvid = neovide
 alias emacs = emacs -nw
+source "~/.cargo/env.nu"
