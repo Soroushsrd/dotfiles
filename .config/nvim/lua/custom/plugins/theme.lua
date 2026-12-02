@@ -60,7 +60,7 @@ return {
           colorscheme = 'monokai-pro',
           before = [[
             require('monokai-pro').setup {
-              transparent_background = false,
+              transparent_background = true,
               filter = 'classic',
               dim_inactive= false,
               background_clear = {
@@ -79,6 +79,7 @@ return {
             require('cyberdream').setup({
               italic_comments = true,
               cache = true,
+              transparent = true,
             })
           ]],
         },
