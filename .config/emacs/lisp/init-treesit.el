@@ -13,7 +13,10 @@
 (setopt treesit-auto-install-grammar 'ask)
 (setopt treesit-enabled-modes t)
 (setq treesit-font-lock-level 4)
-(setq rustic-treesitter-derive t)  ; rustic uses rust-ts-mode as base
+;; rustic derives from rust-mode; this makes rust-mode (and thus rustic)
+;; use rust-ts-mode under the hood. `rustic-treesitter-derive' is not a
+;; real variable — the switch lives in rust-mode.
+(setq rust-mode-treesitter-derive t)
 (setopt c-ts-mode-enable-doxygen t)              ; new in 31
 (setopt rust-ts-mode-fontify-number-suffix-as-type t)
 

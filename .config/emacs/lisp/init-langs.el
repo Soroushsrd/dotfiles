@@ -23,8 +23,7 @@
 (defun my/go-setup ()
   "Enable Go indentation, formatting, and language server support."
   (setq-local tab-width 8
-              indent-tabs-mode t
-              flycheck-eglot-exclusive t)
+              indent-tabs-mode t)
   ;; gopls formats; import organization stays manual.
   (add-hook 'before-save-hook #'my/eglot-format-on-save -10 t)
   (eglot-ensure))
@@ -39,7 +38,10 @@
   (setq treesit-load-name-override-list '((tla "libtree-sitter-tlaplus" "tree_sitter_tlaplus"))))
 
 (use-package rustic
-  :init (setq rustic-lsp-client 'eglot))
+  :init
+  ;; Must be set before rustic/rust-mode load (see init-treesit.el).
+  (setq rustic-lsp-client 'eglot
+        rust-mode-treesitter-derive t))
 ;;;; Typst
 (use-package typst-ts-mode
   :mode "\\.typ\\'"
@@ -59,7 +61,9 @@
   :init
   (setq lsp-keymap-prefix "C-c l"
         lsp-headerline-breadcrumb-enable nil
-        lsp-inlay-hint-enable t)
+        lsp-inlay-hint-enable t
+        ;; flycheck removed; keep Lean diagnostics on flymake for SPC e
+        lsp-diagnostics-provider :flymake)
   :config
   (set-face-attribute 'lsp-inlay-hint-face nil :foreground "#54546D" :height 0.8))
 

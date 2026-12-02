@@ -29,8 +29,17 @@
         corfu-auto-delay 0.1
         corfu-auto-prefix 1
         corfu-cycle t
-        corfu-popupinfo-delay '(0.5 . 0.2))
-  (corfu-popupinfo-mode))
+        corfu-popupinfo-delay '(0.5 . 0.2)
+        ;; Don't replace text AFTER point (e.g. the `<usize>` in `Cell|<usize>`).
+        corfu-preview-current nil)
+  (corfu-popupinfo-mode)
+  ;; Capf often returns the whole symbol as [beg,end] even when point is in
+  ;; the middle; clamp end to point so the suffix after the cursor survives.
+  (defun my/corfu-clamp-end (orig beg end table pred)
+    (when (> end (point))
+      (setq end (point-marker)))
+    (funcall orig beg end table pred))
+  (advice-add #'corfu--setup :around #'my/corfu-clamp-end))
 
 (use-package cape
   :init
@@ -60,14 +69,16 @@
 ;;;; LSP — Eglot
 (use-package eglot
   :ensure nil ;; built-in
-  :hook ((rustic-mode  . eglot-ensure)
-         (rust-ts-mode . eglot-ensure)
-         (c-mode       . eglot-ensure)
-         (c++-mode     . eglot-ensure)
-         (c-ts-mode    . eglot-ensure)
-         (c++-ts-mode  . eglot-ensure)
-         (typst-ts-mode . eglot-ensure)
-         (eglot-managed-mode . eglot-inlay-hints-mode))
+  ;; Eglot already turns on inlay hints + semantic tokens in
+  ;; `eglot--maybe-activate-editing-mode'.  Do NOT add
+  ;; `eglot-inlay-hints-mode' to `eglot-managed-mode-hook': that call
+  ;; has no argument, so it toggles them back OFF right after enable.
+  :hook ((rustic-mode   . eglot-ensure)
+         (c-mode        . eglot-ensure)
+         (c++-mode      . eglot-ensure)
+         (c-ts-mode     . eglot-ensure)
+         (c++-ts-mode   . eglot-ensure)
+         (typst-ts-mode . eglot-ensure))
   :config
   (setq eglot-connect-timeout 60
         ;; Logging off. To debug a server: '(:size 2000000 :format short)
@@ -109,33 +120,55 @@
   (setq eglot-booster-io-only t)
   (eglot-booster-mode))
 
-;; Inlay hint face
 (with-eval-after-load 'eglot
-  (set-face-attribute 'eglot-inlay-hint-face nil :foreground "#54546D" :height 0.8))
+  (set-face-attribute 'eglot-inlay-hint-face nil :foreground "#54546D" :height 0.8)
 
-(with-eval-after-load 'eglot
-  (defvar-local my/inlay-refresh-timer nil)
-  (defun my/force-inlay-refresh (buf)
-    "Re-request inlay hints for all of BUF, dropping stale ones.
-Uses eglot's internal `eglot--update-hints-1'; recheck it after eglot updates."
-    (when (buffer-live-p buf)
-      (with-current-buffer buf
-        (setq my/inlay-refresh-timer nil)
-        (when (and (bound-and-true-p eglot-inlay-hints-mode)
-                   (eglot-managed-p))
-          (eglot--update-hints-1 (point-min) (point-max))))))
-  (defun my/schedule-inlay-refresh (&rest _)
-    ;; Idle timers fire in whatever buffer is current then, so pass the
-    ;; edited buffer explicitly.
-    (when (timerp my/inlay-refresh-timer)
-      (cancel-timer my/inlay-refresh-timer))
-    (setq my/inlay-refresh-timer
-          (run-with-idle-timer 0.5 nil #'my/force-inlay-refresh (current-buffer))))
-  (add-hook 'eglot-managed-mode-hook
-            (lambda ()
-              (add-hook 'after-change-functions
-                        #'my/schedule-inlay-refresh nil t))))
+  ;; Emacs 31's eglot ignores workspace/semanticTokens/refresh (clangd/lean
+  ;; spam it). rust-analyzer sends one after indexing; without a flush the
+  ;; buffer keeps treesit colors until an edit forces a re-request — the
+  ;; "touch file then revert" workaround.
+  (cl-defmethod eglot-handle-request :after
+    (server (_method (eql workspace/semanticTokens/refresh)))
+    (when-let* ((info (eglot--server-info server))
+                (name (plist-get info :name))
+                ((string-match-p "rust-analyzer" name)))
+      (dolist (buf (eglot--managed-buffers server))
+        (when (buffer-live-p buf)
+          (with-current-buffer buf
+            (setq eglot--semtok-state nil)
+            (when (bound-and-true-p eglot-inlay-hints-mode)
+              (eglot--update-hints-1 (point-min) (point-max)))
+            (font-lock-flush)))))
 
+  ;; Eglot 1.24 (Emacs 31) always applies InsertReplaceEdit's *replace*
+  ;; range, which eats the next token: completing `Cell` in `Cell|<usize>`
+  ;; becomes `Cellize>`. Eglot 1.25 adds `eglot-completion-replace-semantics';
+  ;; this is the same idea for 1.24 — clamp completion edits to end at the
+  ;; CAPF boundary (point when completion started).
+  (defvar my/eglot--clamp-completion-end nil
+    "When non-nil, shorten completion text edits so they end here.")
+  (defun my/eglot-range-region-clamp (region)
+    (when (and my/eglot--clamp-completion-end (consp region)
+               (number-or-marker-p (car region))
+               (number-or-marker-p (cdr region))
+               (<= (car region) my/eglot--clamp-completion-end)
+               (> (cdr region) my/eglot--clamp-completion-end))
+      (setcdr region my/eglot--clamp-completion-end))
+    region)
+  (advice-add #'eglot-range-region :filter-return #'my/eglot-range-region-clamp)
+  (defun my/eglot-completion-insert-semantics (orig &rest args)
+    (when-let* ((ret (apply orig args)))
+      (let* ((capf-end (nth 1 ret))
+             (props (copy-sequence (nthcdr 3 ret)))
+             (exit (plist-get props :exit-function)))
+        (when exit
+          (setf (plist-get props :exit-function)
+                (lambda (proxy status)
+                  (let ((my/eglot--clamp-completion-end capf-end))
+                    (funcall exit proxy status)))))
+        (append (list (nth 0 ret) (nth 1 ret) (nth 2 ret)) props))))
+  (advice-add #'eglot-completion-at-point :around
+              #'my/eglot-completion-insert-semantics)))
 
 ;;;; Eldoc + eldoc-box
 (use-package eldoc
