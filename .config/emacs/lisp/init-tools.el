@@ -1,8 +1,6 @@
 ;; init-tools.el -*- lexical-binding: t; -*-
 
 ;;; Code:
-(use-package codex
-  :vc (:url "https://github.com/benthamite/codex"))
 
 ;;;; ClaudeCode
 (use-package eat
@@ -21,19 +19,29 @@
   :config
   (setq treemacs-width 35
         treemacs-follow-after-init t
-        treemacs-is-never-other-window t
+        ;; no-other-window makes RET/visit and SPC ' focus fight the file buffer
+        treemacs-is-never-other-window nil
         treemacs-sorting 'alphabetic-asc
         treemacs-show-hidden-files t
         treemacs-no-png-images nil
         treemacs-indentation 2)
   (treemacs-follow-mode t)
+  (treemacs-project-follow-mode t)
   (treemacs-filewatch-mode t)
   (treemacs-fringe-indicator-mode 'always)
   (treemacs-git-mode 'deferred))
-(with-eval-after-load 'treemacs
-  (mapc #'enable-theme (reverse custom-enabled-themes)))
 
-(use-package treemacs-evil  :after (treemacs evil))
+(use-package treemacs-evil
+  :after (treemacs evil)
+  :config
+  ;; treemacs state enables motion but is not `motion', so the leader
+  ;; map never applied inside the tree — SPC ' had to be pressed twice
+  ;; (focus away, then close). Bind the same prefix here.
+  (general-define-key
+   :states 'treemacs
+   :keymaps 'override
+   :prefix "SPC"
+   "'" #'my/treemacs-here))
 (use-package treemacs-nerd-icons
   :after treemacs
   :config (treemacs-load-theme "nerd-icons"))
@@ -41,29 +49,32 @@
 (use-package treemacs-magit :after (treemacs magit))
 
 (defun my/treemacs-here ()
-  "Open treemacs rooted at the current file's directory.  Toggle if already visible."
+  "Toggle treemacs for the current project.
+
+When the tree is on screen, close it in one press (never select-first).
+When it is hidden, show only the current project so a persisted
+workspace cannot stick around after startup."
   (interactive)
-  (let* ((file (buffer-file-name))
-         (dir (or (when-let ((proj (project-current)))
-                    (project-root proj))
-                  (if file (file-name-directory file) default-directory))))
-    (require 'treemacs)
-    (cond
-     ((eq (treemacs-current-visibility) 'visible)
-      (delete-window (treemacs-get-local-window)))
-     (t
-      (let* ((project-name (file-name-nondirectory (directory-file-name dir)))
-             (workspace (treemacs-current-workspace)))
-        (dolist (proj (treemacs-workspace->projects workspace))
-          (treemacs-do-remove-project-from-workspace proj 'ignore-last-project-restriction))
-        (treemacs-do-add-project-to-workspace dir project-name)
-        (treemacs)
-        (when (and file (file-exists-p file))
-          (ignore-errors (treemacs-goto-file-node file))))))))
+  (require 'treemacs)
+  (if-let* ((win (treemacs-get-local-window)))
+      (delete-window win)
+    (let* ((root (or (when-let* ((proj (project-current)))
+                       (project-root proj))
+                     (when-let* ((file (buffer-file-name)))
+                       (file-name-directory file))
+                     default-directory))
+           (path (treemacs-canonical-path root))
+           (name (treemacs--filename (directory-file-name path)))
+           (file (buffer-file-name)))
+      ;; Replace the whole workspace; do not select-instead-of-toggle when
+      ;; the same project is already loaded (exclusive's default behavior).
+      (treemacs--show-single-project path name)
+      (when (and file (file-exists-p file))
+        (ignore-errors (treemacs-goto-file-node file))))))
 
 (defun my/project-root ()
-  "Return the current projec root or 'default-directory' if none."
-  (if-let ((proj (project-current)))
+  "Return the current project root or `default-directory' if none."
+  (if-let* ((proj (project-current)))
       (project-root proj)
     default-directory))
 
