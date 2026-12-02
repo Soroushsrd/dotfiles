@@ -132,7 +132,6 @@
     (my/dim-ui)))
 
 (my/maybe-dim-ui)
-;; re-apply whenever a theme is (re-)enabled, e.g. the treemacs re-enable
 (add-hook 'enable-theme-functions #'my/maybe-dim-ui)
 
 (defun my/tty-transparent-bg (&optional frame)
@@ -162,30 +161,7 @@
 (doom-modeline-def-segment buffer-info
   (concat (doom-modeline--buffer-mode-icon) " " (doom-modeline--buffer-name) " "))
 
-(use-package flycheck
-  :ensure t
-  :hook (after-init . global-flycheck-mode))
-
-(use-package flycheck-eglot
-  :ensure t
-  :after (flycheck eglot)
-  :config (global-flycheck-eglot-mode 1))
-(use-package consult-flycheck :ensure t :after (consult flycheck))
-
-(defun my/consult-flycheck ()
-  "`consult-flycheck', first syncing flycheck in lsp-mode buffers.
-lsp-mode copies server diagnostics into flycheck from an idle hook, so
-right after the server publishes, flycheck's list can still be empty
-and `consult-flycheck' reports no errors. The lsp checker reads the
-diagnostics lsp-mode already holds, so a synchronous `flycheck-buffer'
-is cheap."
-  (interactive)
-  (when (and (bound-and-true-p lsp-managed-mode)
-             (bound-and-true-p flycheck-mode))
-    (flycheck-buffer))
-  (call-interactively #'consult-flycheck))
-
-
+;;;; Diagnostics — eglot/lsp-mode → flymake → consult-flymake (no flycheck)
 ;;;; Dashboard
 (use-package dashboard
   :init

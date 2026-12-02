@@ -32,7 +32,6 @@
     :keymaps 'override
     :prefix "SPC"
     :global-prefix "C-SPC"))
-
 (with-eval-after-load 'evil
   (evil-define-key 'normal 'global
     (kbd "TAB")       #'centaur-tabs-forward
@@ -43,7 +42,7 @@
   "SPC" '(execute-extended-command :which-key "M-x")
  "f f" '(find-file :which-key "find file")
   "/"   '(consult-ripgrep :which-key "search project")
-  "e"    '(my/consult-flycheck :which-key "diagnostics")
+  "e"    '(consult-flymake :which-key "diagnostics")
 
   ;; ClaudeCode
 
