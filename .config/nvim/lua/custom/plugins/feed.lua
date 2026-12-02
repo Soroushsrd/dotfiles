@@ -31,15 +31,9 @@ return {
         title = { width = title_width },
       },
       feeds = {
-        -- emacs
-        f('https://irreal.org/blog/?feed=rss2', 'emacs', 'blog'),
-        f('https://nullprogram.com/feed/', 'emacs', 'blog'),
-        f('http://yummymelon.com/devnull/feeds/all.atom.xml', 'emacs', 'blog'),
-        f('https://karthinks.com/index.xml', 'emacs', 'blog'),
+        -- compilers / LLVM / PLT
         f('https://xania.org/rss/Coding', 'compilers', 'cpp'),
         f('https://xania.org/rss/Rust', 'compilers', 'rust'),
-
-        -- compilers / LLVM / PLT
         f('https://blog.regehr.org/feed', 'compilers', 'undefined-behavior'),
         f('https://mcyoung.xyz/index.xml', 'compilers', 'llvm'),
         f('https://blog.yossarian.net/feed.xml', 'compilers', 'llvm', 'security'),
@@ -61,12 +55,15 @@ return {
         f('https://this-week-in-rust.org/rss.xml', 'rust', 'news'),
         f('https://www.ralfj.de/blog/feed.rss', 'rust', 'unsafe', 'semantics'),
         f('https://smallcultfollowing.com/babysteps/atom.xml', 'rust', 'language-design'),
+        f('https://cetra3.github.io/rss.xml', 'rust', 'blog'),
+        f('https://elijahpotter.dev/rss.xml', 'rust', 'blog'),
 
         -- low-level / performance
         f('https://lemire.me/blog/feed/', 'performance', 'simd'),
         f('https://travisdowns.github.io/feed.xml', 'performance', 'cpu'),
         f('https://easyperf.net/blog/feed.xml', 'performance', 'cpu'),
         f('https://danluu.com/atom.xml', 'systems', 'performance'),
+        f('https://nullprogram.com/feed/', 'c', 'systems'),
 
         -- c++
         f('https://www.modernescpp.com/index.php?format=feed&type=rss', 'cpp'),

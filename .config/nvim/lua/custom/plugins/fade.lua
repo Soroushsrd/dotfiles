@@ -1,6 +1,7 @@
 return {
   'Senal-D-A-Gunaratna/hyprfade.nvim',
-  cond = function() return vim.env.HYPRLAND_INSTANCE_SIGNATURE ~= nil end,
+  -- needs a terminal window to fade; Neovide has its own opacity setting
+  cond = function() return vim.env.HYPRLAND_INSTANCE_SIGNATURE ~= nil and not vim.g.neovide end,
   lazy = false,
   priority = 1000,
   opts = {

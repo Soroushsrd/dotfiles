@@ -1,5 +1,7 @@
 return {
   'folke/noice.nvim',
+  -- Neovide owns ext_cmdline/ext_messages itself; noice can't attach there
+  -- cond = not vim.g.neovide,
   event = 'VeryLazy',
   opts = {
     -- cmdline = {
