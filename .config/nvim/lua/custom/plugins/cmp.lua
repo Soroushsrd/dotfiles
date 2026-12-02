@@ -30,6 +30,19 @@ return { -- Autocompletion
     luasnip.config.setup {}
     vim.api.nvim_set_hl(0, 'Pmenu', { bg = 'NONE' })
     vim.api.nvim_set_hl(0, 'PmenuSel', { bg = '#2e3440', fg = 'NONE' })
+    -- base16-spaceduck's background is so dark that the generic selection colour
+    -- above is barely visible; use the theme's own selection colour (base02) instead.
+    local function spaceduck_pmenusel()
+      vim.api.nvim_set_hl(0, 'PmenuSel', { bg = '#30365f', fg = '#ffffff', bold = true })
+    end
+    if vim.g.colors_name == 'base16-spaceduck' then
+      spaceduck_pmenusel()
+    end
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('SpaceduckPmenuSel', { clear = true }),
+      pattern = 'base16-spaceduck',
+      callback = spaceduck_pmenusel,
+    })
     vim.api.nvim_set_hl(0, 'CmpItemAbbrMatch', { fg = '#569cd6', bg = 'NONE' })
     vim.api.nvim_set_hl(0, 'CmpItemAbbrMatchFuzzy', { fg = '#569cd6', bg = 'NONE' })
     vim.api.nvim_set_hl(0, 'CmpItemKindFunction', { fg = '#c586c0', bg = 'NONE' })
@@ -47,7 +60,7 @@ return { -- Autocompletion
       window = {
         completion = {
           border = 'rounded',
-          winhighlight = 'Normal:Pmenu,FloatBorder:Pmenu,Search:None',
+          winhighlight = 'Normal:Pmenu,FloatBorder:Pmenu,CursorLine:PmenuSel,Search:None',
         },
         documentation = {
           border = 'rounded',
