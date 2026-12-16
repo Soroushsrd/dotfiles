@@ -1,0 +1,3 @@
+git:
+  # false makes lazygit pass --no-gpg-sign and ignore commit.gpgsign
+  overrideGpg: true
