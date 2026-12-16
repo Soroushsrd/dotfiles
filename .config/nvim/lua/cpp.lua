@@ -76,16 +76,16 @@ local function create_input_window(title, placeholder, callback)
     if input ~= '' then
       callback(input)
     end
-  end, { buffer = buf })
+  end, { buf = buf })
   vim.keymap.set('i', '<Esc>', function()
     vim.api.nvim_win_close(win, true)
     vim.api.nvim_win_close(border_win, true)
-  end, { buffer = buf })
+  end, { buf = buf })
 
   vim.keymap.set('n', '<Esc>', function()
     vim.api.nvim_win_close(win, true)
     vim.api.nvim_win_close(border_win, true)
-  end, { buffer = buf })
+  end, { buf = buf })
 end
 
 -- Create new C++ project

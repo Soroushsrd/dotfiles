@@ -5,7 +5,7 @@ vim.cmd 'colorscheme spaceduck'
 --   highlight NonText guibg=NONE ctermbg=NONE
 -- ]]
 
--- vim.g.neovide_opacity = 0.85
+-- vim.g.neovide_opacity = 0.95
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 vim.g.have_nerd_font = true
@@ -34,7 +34,7 @@ if vim.g.neovide then
 end
 
 vim.opt.number = true
-vim.opt.relativenumber = false
+vim.opt.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.opt.mouse = 'a'
@@ -94,7 +94,7 @@ if vim.uv.fs_stat(elan_bin) and not vim.env.PATH:find(elan_bin, 1, true) then
 end
 
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
   local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
   if vim.v.shell_error ~= 0 then
@@ -184,6 +184,12 @@ require('lazy').setup({
       start = '🚀',
       task = '📌',
       lazy = '💤 ',
+    },
+  },
+  performance = {
+    rtp = {
+      -- built-in runtime plugins this config doesn't use
+      disabled_plugins = { 'gzip', 'tarPlugin', 'tohtml', 'tutor', 'zipPlugin' },
     },
   },
 })

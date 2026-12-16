@@ -1,7 +1,7 @@
 -- local ocamllsp = require 'lspconfig.configs.ocamllsp'
 local M = {}
 
-function M.setup()
+local function setup_now()
   -- diagnostic config
   vim.diagnostic.config {
     virtual_text = false,
@@ -26,7 +26,7 @@ function M.setup()
     callback = function(event)
       local map = function(keys, func, desc, mode)
         mode = mode or 'n'
-        vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+        vim.keymap.set(mode, keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
       end
 
       map('gd', Snacks.picker.lsp_definitions, '[G]oto [D]efinition')
@@ -52,13 +52,13 @@ function M.setup()
       if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
         local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
         vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-          buffer = event.buf,
+          buf = event.buf,
           group = highlight_augroup,
           callback = vim.lsp.buf.document_highlight,
         })
 
         vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-          buffer = event.buf,
+          buf = event.buf,
           group = highlight_augroup,
           callback = vim.lsp.buf.clear_references,
         })
@@ -67,7 +67,7 @@ function M.setup()
           group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
           callback = function(event2)
             vim.lsp.buf.clear_references()
-            vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
+            vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buf = event2.buf }
           end,
         })
       end
@@ -151,7 +151,7 @@ function M.setup()
               if err or not result then
                 return
               end
-              vim.cmd.edit(vim.uri_to_fname(result))
+              vim.cmd.edit(vim.uri.to_fname(result))
             end, 0)
           end,
           description = 'Switch between source and header file',
@@ -312,6 +312,16 @@ function M.setup()
     return true
   end, enabled)
   vim.lsp.enable(enabled)
+end
+
+-- Loading lspconfig/mason/cmp-nvim-lsp costs ~17ms, so wait for the first real
+-- file. BufReadPre/BufNewFile fire before FileType, so servers still attach.
+function M.setup()
+  vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
+    group = vim.api.nvim_create_augroup('config-lsp-deferred', { clear = true }),
+    once = true,
+    callback = setup_now,
+  })
 end
 
 return M

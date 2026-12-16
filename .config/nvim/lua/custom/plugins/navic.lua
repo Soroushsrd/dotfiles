@@ -1,8 +1,6 @@
 return {
   'SmiteshP/nvim-navic',
-  dependencies = {
-    'neovim/nvim-lspconfig',
-  },
+  lazy = true, -- required by lualine; attaches via LspAttach, so lspconfig isn't needed
   opts = {
     lsp = {
       auto_attach = true, -- Automatically attach to LSP servers

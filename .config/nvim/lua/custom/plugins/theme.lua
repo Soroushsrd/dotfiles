@@ -1,19 +1,19 @@
 return {
-  -- All colorscheme plugins as dependencies
-  { 'loctvl842/monokai-pro.nvim' },
-  { 'kryptamine/gruber-darker-renaissance' },
-  { 'EdenEast/nightfox.nvim' },
-  { 'ricardoraposo/gruvbox-minor.nvim' },
-  { 'sainnhe/gruvbox-material' },
-  { 'sainnhe/sonokai' },
-  { 'morhetz/gruvbox', name = 'gruvbox' },
-  { 'folke/tokyonight.nvim' },
-  { 'scottmckendry/cyberdream.nvim', name = 'cyberdream' },
-  { 'rebelot/kanagawa.nvim', name = 'kanagawa' },
-  { 'rose-pine/neovim', name = 'rose-pine' },
-  { 'luisiacc/gruvbox-baby', name = 'gruvbox-baby' },
-  { 'maxmx03/solarized.nvim', name = 'solarized' },
-  { 'RRethy/base16-nvim' },
+  -- Colorschemes load on demand: lazy.nvim loads one when :colorscheme names it
+  { 'loctvl842/monokai-pro.nvim', lazy = true },
+  { 'kryptamine/gruber-darker-renaissance', lazy = true },
+  { 'EdenEast/nightfox.nvim', lazy = true },
+  { 'ricardoraposo/gruvbox-minor.nvim', lazy = true },
+  { 'sainnhe/gruvbox-material', lazy = true },
+  { 'sainnhe/sonokai', lazy = true },
+  { 'morhetz/gruvbox', name = 'gruvbox', lazy = true },
+  { 'folke/tokyonight.nvim', lazy = true },
+  { 'scottmckendry/cyberdream.nvim', name = 'cyberdream', lazy = true },
+  { 'rebelot/kanagawa.nvim', name = 'kanagawa', lazy = true },
+  { 'rose-pine/neovim', name = 'rose-pine', lazy = true },
+  { 'luisiacc/gruvbox-baby', name = 'gruvbox-baby', lazy = true },
+  { 'maxmx03/solarized.nvim', name = 'solarized', lazy = true },
+  { 'RRethy/base16-nvim', lazy = true },
 
   -- Themery itself
   {
@@ -147,7 +147,7 @@ return {
           before = [[
           require('kanagawa').setup {
             theme = "wave",
-            transparent = true,
+            transparent = false,
             background = {
               dark = "wave",
             },
@@ -218,7 +218,7 @@ return {
           before = [[
             require('tokyonight').setup {
               dim_inactive = false,
-              transparent = true,
+              transparent = false,
             }
           ]],
           after = [[

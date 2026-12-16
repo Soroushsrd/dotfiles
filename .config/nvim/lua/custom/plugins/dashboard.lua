@@ -5,6 +5,7 @@ return {
   opts = {
     picker = { enabled = true },
     notifier = { enabled = true },
+    scroll = { enabled = true },
     dashboard = {
       width = 60,
       preset = {
