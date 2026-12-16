@@ -16,8 +16,7 @@
 # ml4w runtime cache (generated wallpaper images etc.)
 .config/ml4w/cache/
 # shell / tool state
-.config/nushell/history.txt
-.config/nushell/history.sqlite3*
+.config/nushell/
 .config/lazygit/state.yml
 .config/waypaper/*.before-*
 *.bak
