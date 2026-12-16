@@ -202,7 +202,26 @@ workspace cannot stick around after startup."
   :mode ("README\\.md\\'" . gfm-mode)
   :init (setq markdown-command "pandoc")
   :bind (:map markdown-mode-map
-              ("C-c C-e" . markdown-do)))
+              ("C-c C-e" . markdown-do))
+  ;; gfm-mode derives from markdown-mode, so these hooks cover both.
+  :hook ((markdown-mode . visual-line-mode)
+         (markdown-mode . valign-mode)                  ; aligned tables, like org
+         (markdown-mode . my/markdown-maybe-show-images))
+  :config
+  (defun my/markdown-maybe-show-images ()
+    "Show inline images, but only where the frame can display them.
+`markdown-display-inline-images' errors on tty/batch frames."
+    (when (display-images-p)
+      (markdown-display-inline-images)))
+  ;; Rendered look comparable to the org setup in init-org.el.
+  ;; Buffer-local variable, so set the default rather than the current buffer.
+  (setq-default markdown-hide-markup t)        ; hide **, `, # and link URLs (C-c C-x C-m toggles)
+  (setq markdown-fontify-code-blocks-natively t ; highlight ``` blocks in their language
+        markdown-list-item-bullets '("•" "◦" "▸" "▹")
+        markdown-enable-math t)
+  ;; setopt (not setq) so the :set function rebuilds the header faces.
+  (setopt markdown-header-scaling t
+          markdown-header-scaling-values '(1.6 1.4 1.2 1.1 1.0 1.0)))
 
 (provide 'init-tools)
 ;;; init-tools.el ends here
