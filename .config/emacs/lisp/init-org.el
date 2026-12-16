@@ -116,6 +116,11 @@ Returning nil means \"don't ask\"."
               (add-hook 'evil-insert-state-exit-hook
                         #'org-appear-manual-stop nil t))))
 
+(add-hook 'org-mode-hook
+          (lambda ()
+            (setq fill-column 85)
+            (auto-fill-mode 1)))
+
 (use-package valign
   :ensure t
   :hook (org-mode . valign-mode))

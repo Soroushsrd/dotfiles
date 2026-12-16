@@ -26,16 +26,13 @@ Emacs launched from the desktop doesn't inherit the login shell's PATH."
 
 
 ;;;; Package setup
+;; Packages are activated before init.el by `package-quickstart' (early-init.el).
+;; After installing/updating outside package.el, run M-x package-quickstart-refresh.
 (require 'package)
 (setq package-archives
       '(("gnu"    . "https://elpa.gnu.org/packages/")
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
         ("melpa"  . "https://melpa.org/packages/")))
-(package-initialize)
-(unless package-archive-contents (package-refresh-contents))
-
-(unless (package-installed-p 'use-package)
-  (package-install 'use-package))
 (require 'use-package)
 (setq use-package-always-ensure t)
 

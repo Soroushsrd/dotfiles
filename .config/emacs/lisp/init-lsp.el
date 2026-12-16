@@ -8,8 +8,8 @@
   :init (setq completion-styles '(orderless basic)
               completion-category-overrides
               '((file (styles basic partial-completion)))))
-(use-package consult)
-(use-package embark)
+(use-package consult :defer t)
+(use-package embark :defer t)
 (use-package embark-consult :after (embark consult))
 (use-package corfu
   :init
@@ -49,16 +49,6 @@
 
 ;;;; LSP — performance
 (setq read-process-output-max (* 3 1024 1024)) ; 3mb, rust-analyzer is chatty
-
-;; GC only when idle: high threshold while typing, collect after 5s of idle,
-;; so no mid-keystroke pauses. Replaces the fixed gc-cons-threshold.
-;; (use-package gcmh
-;;   :ensure t
-;;   :hook (emacs-startup . gcmh-mode)
-;;   :config
-;;   (setq gcmh-high-cons-threshold (* 128 1024 1024)
-;;         gcmh-idle-delay 'auto
-;;         gcmh-auto-idle-delay-factor 10))
 
 ;;;; Snippets — Eglot only advertises LSP snippetSupport when yasnippet is
 ;;;; loaded. With it, completing a function inserts `foo(arg1, arg2)' with

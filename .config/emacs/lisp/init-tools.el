@@ -193,10 +193,6 @@ workspace cannot stick around after startup."
   :config
   (setq wakatime-cli-path (expand-file-name "~/.wakatime/wakatime-cli")))
 
-(add-hook 'org-mode-hook
-          (lambda ()
-            (setq fill-column 85)
-            (auto-fill-mode 1)))
 (use-package markdown-mode
   :ensure t
   :mode ("README\\.md\\'" . gfm-mode)

@@ -22,13 +22,14 @@
   (centaur-tabs-change-fonts my/font-family 110)  ; function call goes here
   (centaur-tabs-headline-match)
   ;; The default `centaur-tabs-buffer-groups' already groups by project.el project.
-  (defun centaur-tabs-hide-tab (x)
+  (defun my/centaur-tabs-hide-tab (x)
     (let ((name (format "%s" x)))
       (or (string-prefix-p "*" name)
           (string-prefix-p "magit" name)
           (string-prefix-p " " name)
           (with-current-buffer x
-            (memq major-mode '(dired-mode treemacs-mode dashboard-mode)))))))
+            (memq major-mode '(dired-mode treemacs-mode dashboard-mode))))))
+  (setq centaur-tabs-hide-tab-function #'my/centaur-tabs-hide-tab))
 
 ;;;; Dired
 (use-package dired
@@ -61,10 +62,6 @@
 ;; and mito-laser, doom-themes for doom-rose-pine*. Loaded by those themes.
 (use-package autothemer :defer t)
 (use-package doom-themes :defer t)
-;; for kanagawa only
-;; (use-package autothemer
-;;   :ensure t)
-;; (load-theme 'kanagawa t)
 (use-package base16-theme
   :ensure t
   :demand t

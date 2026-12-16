@@ -24,8 +24,6 @@
   "Enable Go indentation, formatting, and language server support."
   (setq-local tab-width 8
               indent-tabs-mode t)
-  ;; gopls formats; import organization stays manual.
-  (add-hook 'before-save-hook #'my/eglot-format-on-save -10 t)
   (eglot-ensure))
 
 ;; CMake and TOML use the built-in cmake-ts-mode and toml-ts-mode, which
@@ -38,8 +36,10 @@
   (setq treesit-load-name-override-list '((tla "libtree-sitter-tlaplus" "tree_sitter_tlaplus"))))
 
 (use-package rustic
+  :defer t                              ; autoloaded for .rs; loading it pulls in org
   :init
-  ;; Must be set before rustic/rust-mode load (see init-treesit.el).
+  ;; Must be set before rustic/rust-mode load. `rust-mode-treesitter-derive'
+  ;; makes rust-mode (and thus rustic) use rust-ts-mode under the hood.
   (setq rustic-lsp-client 'eglot
         rust-mode-treesitter-derive t))
 ;;;; Typst
@@ -145,7 +145,8 @@
                    'rust-ts-mode-hook 'rustic-mode-hook             ; rust-analyzer
                    'c-mode-hook 'c++-mode-hook                      ; clangd
                    'c-ts-mode-hook 'c++-ts-mode-hook
-                   'typst-ts-mode-hook)                             ; tinymist
+                   'typst-ts-mode-hook                              ; tinymist
+                   'go-ts-mode-hook)                                ; gopls (imports stay manual)
 
 (defun my/auto-cmake-on-save ()
   "Regenerate build files when CMakeLists.txt is saved."

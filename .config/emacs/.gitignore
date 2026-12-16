@@ -34,3 +34,6 @@ places.eld
 
 # lsp-mode session state (per machine)
 .lsp-session-v1
+
+# package.el quickstart cache (regenerated)
+package-quickstart.el
