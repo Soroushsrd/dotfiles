@@ -79,9 +79,10 @@
      (mapc #'disable-theme custom-enabled-themes)
      (message "Base16 compatibility fallback: %s" (error-message-string err))
      (load-theme 'spaceduck t))))
-;; (load-theme 'sexy t)
-;; (load-theme 'sexy-light t)
-;; (load-theme 'gruber-darker t)
+(use-package au-themes
+  :ensure t)
+;; :config
+;; (load-theme 'au-salina-night t))
 
 
 (defvar my/bg     "#0e0f1d" "Dimmed buffer background.")
