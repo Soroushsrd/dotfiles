@@ -81,6 +81,17 @@ function M.setup()
   vim.keymap.set('n', '<M-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
   vim.keymap.set('n', '<M-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
   vim.keymap.set('n', '<M-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+  -- Same in terminal mode (e.g. the Claude Code split), so focus can leave a terminal
+  -- without the mouse. <C-\><C-n> drops to normal mode first; snacks' auto_insert
+  -- puts you back in terminal mode when you return.
+  vim.keymap.set('t', '<M-h>', '<C-\\><C-n><C-w>h', { desc = 'Move focus to the left window' })
+  vim.keymap.set('t', '<M-l>', '<C-\\><C-n><C-w>l', { desc = 'Move focus to the right window' })
+  vim.keymap.set('t', '<M-j>', '<C-\\><C-n><C-w>j', { desc = 'Move focus to the lower window' })
+  vim.keymap.set('t', '<M-k>', '<C-\\><C-n><C-w>k', { desc = 'Move focus to the upper window' })
+  -- Scroll terminal output (e.g. Claude's answers) from terminal mode. Leaves you in
+  -- normal mode so <C-u>/<C-d>/j/k/search keep working; press i to type again.
+  vim.keymap.set('t', '<M-u>', '<C-\\><C-n><C-u>', { desc = 'Scroll terminal up' })
+  vim.keymap.set('t', '<M-d>', '<C-\\><C-n><C-d>', { desc = 'Scroll terminal down' })
 
   --Bufferline
   -- Keymaps for bufferline navigation
