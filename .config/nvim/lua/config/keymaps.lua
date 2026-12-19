@@ -88,10 +88,25 @@ function M.setup()
   vim.keymap.set('t', '<M-l>', '<C-\\><C-n><C-w>l', { desc = 'Move focus to the right window' })
   vim.keymap.set('t', '<M-j>', '<C-\\><C-n><C-w>j', { desc = 'Move focus to the lower window' })
   vim.keymap.set('t', '<M-k>', '<C-\\><C-n><C-w>k', { desc = 'Move focus to the upper window' })
-  -- Scroll terminal output (e.g. Claude's answers) from terminal mode. Leaves you in
-  -- normal mode so <C-u>/<C-d>/j/k/search keep working; press i to type again.
-  vim.keymap.set('t', '<M-u>', '<C-\\><C-n><C-u>', { desc = 'Scroll terminal up' })
-  vim.keymap.set('t', '<M-d>', '<C-\\><C-n><C-d>', { desc = 'Scroll terminal down' })
+  -- Claude Code draws fullscreen on the terminal's alternate screen, so its history lives
+  -- inside Claude, not in Neovim's scrollback. In the Claude buffer, make <C-u>/<C-d>
+  -- send PageUp/PageDown (Claude scrolls half a screen), in terminal and normal mode.
+  vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'claudecode',
+    callback = function(ev)
+      local function send(seq)
+        return function()
+          local chan = vim.b[ev.buf].terminal_job_id or vim.bo[ev.buf].channel
+          if chan and chan > 0 then
+            vim.fn.chansend(chan, seq)
+          end
+        end
+      end
+      local up, down = send '\27[5~', send '\27[6~'
+      vim.keymap.set({ 't', 'n' }, '<C-u>', up, { buffer = ev.buf, desc = 'Scroll Claude up' })
+      vim.keymap.set({ 't', 'n' }, '<C-d>', down, { buffer = ev.buf, desc = 'Scroll Claude down' })
+    end,
+  })
 
   --Bufferline
   -- Keymaps for bufferline navigation

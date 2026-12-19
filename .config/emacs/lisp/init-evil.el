@@ -130,28 +130,32 @@
       (kbd "M-k") #'evil-window-up
       (kbd "M-l") #'evil-window-right)))
 
-;; Same from inside eat terminals (the claudemacs Claude buffer). Eat's semi-char
-;; map forwards M-* to the terminal, so bind them there explicitly. M-u / M-d drop
-;; to normal state and scroll the output; press i to type again.
-(defun my/eat-scroll-up ()
-  "Leave insert state and scroll the terminal output up half a page."
+;; Claude buffer (claudemacs). Claude Code draws fullscreen on the terminal's
+;; alternate screen, so its history lives inside Claude, not in the Emacs buffer.
+;; C-u / C-d send PageUp / PageDown (Claude scrolls half a screen), and M-hjkl
+;; move between windows while typing.  Buffer-local, so other terminals are untouched.
+(defun my/claude-scroll-up ()
+  "Scroll the Claude conversation up half a screen."
   (interactive)
-  (evil-normal-state)
-  (evil-scroll-up 0))
+  (claudemacs--terminal-send-string "\e[5~"))
 
-(defun my/eat-scroll-down ()
-  "Leave insert state and scroll the terminal output down half a page."
+(defun my/claude-scroll-down ()
+  "Scroll the Claude conversation down half a screen."
   (interactive)
-  (evil-normal-state)
-  (evil-scroll-down 0))
+  (claudemacs--terminal-send-string "\e[6~"))
 
-(with-eval-after-load 'eat
-  (define-key eat-semi-char-mode-map (kbd "M-h") #'evil-window-left)
-  (define-key eat-semi-char-mode-map (kbd "M-j") #'evil-window-down)
-  (define-key eat-semi-char-mode-map (kbd "M-k") #'evil-window-up)
-  (define-key eat-semi-char-mode-map (kbd "M-l") #'evil-window-right)
-  (define-key eat-semi-char-mode-map (kbd "M-u") #'my/eat-scroll-up)
-  (define-key eat-semi-char-mode-map (kbd "M-d") #'my/eat-scroll-down))
+(defun my/claude-buffer-keys ()
+  "Set up scrolling and window navigation in a claudemacs buffer."
+  ;; Normal state too: eat's keymap would otherwise forward M-hjkl to the terminal.
+  (dolist (state '(insert normal))
+    (evil-local-set-key state (kbd "C-u") #'my/claude-scroll-up)
+    (evil-local-set-key state (kbd "C-d") #'my/claude-scroll-down)
+    (evil-local-set-key state (kbd "M-h") #'evil-window-left)
+    (evil-local-set-key state (kbd "M-j") #'evil-window-down)
+    (evil-local-set-key state (kbd "M-k") #'evil-window-up)
+    (evil-local-set-key state (kbd "M-l") #'evil-window-right)))
+
+(add-hook 'claudemacs-startup-hook #'my/claude-buffer-keys)
 
 ;;;; which-key
 (use-package which-key
