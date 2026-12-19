@@ -130,6 +130,29 @@
       (kbd "M-k") #'evil-window-up
       (kbd "M-l") #'evil-window-right)))
 
+;; Same from inside eat terminals (the claudemacs Claude buffer). Eat's semi-char
+;; map forwards M-* to the terminal, so bind them there explicitly. M-u / M-d drop
+;; to normal state and scroll the output; press i to type again.
+(defun my/eat-scroll-up ()
+  "Leave insert state and scroll the terminal output up half a page."
+  (interactive)
+  (evil-normal-state)
+  (evil-scroll-up 0))
+
+(defun my/eat-scroll-down ()
+  "Leave insert state and scroll the terminal output down half a page."
+  (interactive)
+  (evil-normal-state)
+  (evil-scroll-down 0))
+
+(with-eval-after-load 'eat
+  (define-key eat-semi-char-mode-map (kbd "M-h") #'evil-window-left)
+  (define-key eat-semi-char-mode-map (kbd "M-j") #'evil-window-down)
+  (define-key eat-semi-char-mode-map (kbd "M-k") #'evil-window-up)
+  (define-key eat-semi-char-mode-map (kbd "M-l") #'evil-window-right)
+  (define-key eat-semi-char-mode-map (kbd "M-u") #'my/eat-scroll-up)
+  (define-key eat-semi-char-mode-map (kbd "M-d") #'my/eat-scroll-down))
+
 ;;;; which-key
 (use-package which-key
   :ensure nil ;; built-in
