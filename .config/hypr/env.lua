@@ -80,4 +80,4 @@ local nvidia = drm_card("0000:01:00.0")
 if amd then hl.env("AQ_DRM_DEVICES", amd .. (nvidia and (":" .. nvidia) or "")) end
 
 -- Shared authentication agent for Git clients launched from the desktop.
-hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/ssh-agent.socket")
+hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/gcr/ssh")
