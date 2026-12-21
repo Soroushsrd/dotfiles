@@ -63,7 +63,6 @@ hl.bind("ALT + RETURN", hl.dsp.exec_cmd("ghostty +new-window"), { description = 
 
 -- old: bind = $mainMod, e, exec, neovide   (your edit; stock ML4W had no such bind)
 -- hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("neovide"), { description = "Open Neovide" })
-hl.bind("ALT + F", hl.dsp.exec_cmd("elfeed2"), { description = "Open Elfeed2" })
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
 -- old: bind = ALT, e, exec, ~/.local/bin/emacs-31.1   (your edit)
 -- Neovim needs a terminal to run in, so launch it inside Ghostty.
