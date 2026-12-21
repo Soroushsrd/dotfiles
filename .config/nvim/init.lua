@@ -124,12 +124,10 @@ require('lazy').setup({
     ft = 'lua',
     opts = {
       library = {
-        { path = 'luvit-meta/library', words = { 'vim%.uv' } },
+        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
       },
     },
   },
-  --
-  { 'Bilal2453/luvit-meta', lazy = true },
   --Mason
   {
     'neovim/nvim-lspconfig',
@@ -137,7 +135,6 @@ require('lazy').setup({
 
     dependencies = {
       { 'williamboman/mason.nvim', config = true }, -- NOTE: Must be loaded before dependants
-      'williamboman/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
       -- { 'j-hui/fidget.nvim', opts = {} },
@@ -166,13 +163,8 @@ require('lazy').setup({
   --     end
   --   end,
   -- },
-  -- solidity
-  { 'TovarishFin/vim-solidity', ft = 'solidity' },
-
   -- other kickstart configs and plugins
-  require 'kickstart.plugins.debug',
   require 'kickstart.plugins.indent_line',
-  require 'kickstart.plugins.lint',
   require 'kickstart.plugins.autopairs',
   require 'kickstart.plugins.neo-tree',
   require 'kickstart.plugins.gitsigns',

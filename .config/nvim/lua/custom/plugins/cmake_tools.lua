@@ -9,7 +9,6 @@ return {
       'CMakeGenerate',
       'CMakeBuild',
       'CMakeRun',
-      'CMakeDebug',
       'CMakeSelectBuildTarget',
       'CMakeOpen',
       'CMakeClose',
@@ -23,11 +22,6 @@ return {
       cmake_console_size = 10, -- CMake console size
       cmake_console_position = 'belowright', -- CMake console position
       cmake_show_console = 'always', -- "always", "only_on_error"
-      cmake_dap_configuration = { -- DAP configuration
-        name = 'cpp',
-        type = 'codelldb',
-        request = 'launch',
-      },
       cmake_variants_message = {
         short = { show = true },
         long = { show = true, max_length = 40 },

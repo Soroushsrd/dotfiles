@@ -75,7 +75,6 @@ function M.setup()
   vim.keymap.set('n', '<leader>cg', ':CMakeGenerate<CR>', { desc = 'Generate cmake files' })
   vim.keymap.set('n', '<leader>cb', ':CMakeBuild<CR>', { desc = 'Build cmake target' })
   vim.keymap.set('n', '<leader>cmr', ':CMakeRun<CR>', { desc = 'Run cmake target' })
-  vim.keymap.set('n', '<leader>cd', ':CMakeDebug<CR>', { desc = 'Debug cmake target' })
   --
   vim.keymap.set('n', '<M-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
   vim.keymap.set('n', '<M-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
@@ -108,9 +107,8 @@ function M.setup()
     end,
   })
 
-  --Bufferline
-  -- Keymaps for bufferline navigation
-  vim.keymap.set('n', '<leader>bp', ':BufferLinePick<CR>', { silent = true, desc = 'Pick Buffer' })
+  -- Shows a letter on each buffer in the bufferline; press it to jump there
+  vim.keymap.set('n', '<leader>bp', '<Plug>(cokeline-pick-focus)', { silent = true, desc = 'Pick Buffer' })
   -- Snacks.bufdelete swaps each window to another buffer before deleting, so splits stay intact
   vim.keymap.set('n', '<leader>bd', function()
     Snacks.bufdelete()

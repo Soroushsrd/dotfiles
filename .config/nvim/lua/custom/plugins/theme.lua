@@ -13,7 +13,6 @@ return {
     'zaldih/themery.nvim',
     lazy = false,
     priority = 1000,
-    dependencies = { 'RRethy/base16-nvim' },
     config = function()
       -- Sonokai paints the focused tab (TabLineSel) with a bright red background,
       -- which makes cokeline's red "has errors" filename unreadable. Replace it

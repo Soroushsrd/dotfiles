@@ -296,7 +296,6 @@ local function setup_now()
     if vim.fn.executable(executable) == 0 then table.insert(missing, package) end
   end
   require('mason-tool-installer').setup { ensure_installed = missing }
-  require('mason-lspconfig').setup { automatic_enable = false }
 
   -- Register every server's config (works uniformly whether Mason
   -- installs the binary or it comes from elsewhere, like opam).
