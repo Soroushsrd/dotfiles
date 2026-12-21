@@ -28,9 +28,19 @@ if vim.g.neovide then
   vim.keymap.set('x', '<C-S-c>', '"+y', { desc = 'Copy to system clipboard' })
   vim.keymap.set({ 'n', 'x' }, '<C-S-v>', '"+P', { desc = 'Paste from system clipboard' })
   vim.keymap.set({ 'i', 'c' }, '<C-S-v>', '<C-r><C-o>+', { desc = 'Paste from system clipboard' })
-  vim.keymap.set('t', '<C-S-v>', function()
-    vim.api.nvim_chan_send(vim.b.terminal_job_id, vim.fn.getreg '+')
+  -- Plain Ctrl+V too, as in Ghostty. Normal/visual mode keep it for blockwise visual.
+  vim.keymap.set({ 'i', 'c' }, '<C-v>', '<C-r><C-o>+', { desc = 'Paste from system clipboard' })
+  -- nvim_paste uses bracketed paste, so multi-line text isn't submitted line by line.
+  -- With no text on the clipboard, pass Ctrl+V through so Claude Code can paste images.
+  vim.keymap.set('t', '<C-v>', function()
+    local text = vim.fn.getreg '+'
+    if text == '' then
+      vim.api.nvim_chan_send(vim.bo.channel, '\22')
+    else
+      vim.api.nvim_paste(text, true, -1)
+    end
   end, { desc = 'Paste from system clipboard' })
+  vim.keymap.set('t', '<C-S-v>', '<C-v>', { remap = true, desc = 'Paste from system clipboard' })
 end
 
 vim.opt.number = true
