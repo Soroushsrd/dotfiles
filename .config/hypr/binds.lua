@@ -88,12 +88,12 @@ hl.bind(
 )
 
 -- Escape hatch for a stale external output (NVIDIA sometimes misses an HDMI
--- unplug, leaving a phantom monitor holding workspaces). Runtime-only; reload
--- the config or relogin to bring a real external display back.
+-- unplug, leaving a phantom monitor holding workspaces). The display comes
+-- back when replugged; press again to bring it back by hand.
 hl.bind(
 	mainMod .. " + SHIFT + X",
 	hl.dsp.exec_cmd(HYPRSCRIPTS .. "/laptop-only.sh"),
-	{ description = "Laptop screen only (drop external outputs)" }
+	{ description = "Laptop screen only / restore external outputs" }
 )
 
 -- old: bind = $mainMod, Q, killactive
