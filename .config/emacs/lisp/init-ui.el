@@ -70,7 +70,7 @@
   :config
   (condition-case err
       (load-theme 'base16-kanagawa t)
-    ;; (load-theme 'base16-rose-pine t)
+    ;; (load-theme 'base16-selenized-light t)
     ;; (load-theme 'base16-soft-server)
     (error
      (mapc #'disable-theme custom-enabled-themes)
@@ -178,6 +178,11 @@
                           ;; (agenda    . 5)
                           ))
   :config
+  ;; Animated Rust logo; drop these two forms to get `dashboard-startup-banner' back.
+  (require 'rust-banner)
+  (setq dashboard-startupify-list
+        (cons #'rust-banner-insert
+              (remq 'dashboard-insert-banner dashboard-startupify-list)))
   (dashboard-setup-startup-hook)
   (set-face-attribute 'dashboard-banner-logo-title nil :foreground "#a855f7" :weight 'bold)
   (with-eval-after-load 'evil
