@@ -29,11 +29,14 @@ return { -- Autocompletion
     local luasnip = require 'luasnip'
     luasnip.config.setup {}
     vim.api.nvim_set_hl(0, 'Pmenu', { bg = 'NONE' })
-    vim.api.nvim_set_hl(0, 'PmenuSel', { bg = '#2e3440', fg = 'NONE' })
-    vim.api.nvim_set_hl(0, 'CmpItemAbbrMatch', { fg = '#569cd6', bg = 'NONE' })
-    vim.api.nvim_set_hl(0, 'CmpItemAbbrMatchFuzzy', { fg = '#569cd6', bg = 'NONE' })
-    vim.api.nvim_set_hl(0, 'CmpItemKindFunction', { fg = '#c586c0', bg = 'NONE' })
-    vim.api.nvim_set_hl(0, 'CmpItemKindMethod', { fg = '#c586c0', bg = 'NONE' })
+    -- These colours assume a dark background; light themes (e.g. dawnfox) keep their own
+    if vim.o.background == 'dark' then
+      vim.api.nvim_set_hl(0, 'PmenuSel', { bg = '#2e3440', fg = 'NONE' })
+      vim.api.nvim_set_hl(0, 'CmpItemAbbrMatch', { fg = '#569cd6', bg = 'NONE' })
+      vim.api.nvim_set_hl(0, 'CmpItemAbbrMatchFuzzy', { fg = '#569cd6', bg = 'NONE' })
+      vim.api.nvim_set_hl(0, 'CmpItemKindFunction', { fg = '#c586c0', bg = 'NONE' })
+      vim.api.nvim_set_hl(0, 'CmpItemKindMethod', { fg = '#c586c0', bg = 'NONE' })
+    end
     -- Explicitly set NormalFloat transparent for documentation
     vim.api.nvim_set_hl(0, 'NormalFloat', { bg = 'NONE' })
     vim.api.nvim_set_hl(0, 'FloatBorder', { bg = 'NONE' })
