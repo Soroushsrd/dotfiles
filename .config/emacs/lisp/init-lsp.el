@@ -83,10 +83,16 @@
                                :parameterHints (:enable t)
                                :chainingHints (:enable t)
                                :lifetimeElisionHints (:enable "skip_trivial")))
+                  ;; ormolu is bundled with HLS; same formatter as in neovim
+                  :haskell (:formattingProvider "ormolu")
                   ))
   ;; rust-analyzer and neocmakelsp come from eglot's defaults.
   (add-to-list 'eglot-server-programs
                '(typst-ts-mode . ("tinymist")))
+  ;; One HLS serves both the sources and the .cabal file of a project.
+  (add-to-list 'eglot-server-programs
+               '((haskell-mode (haskell-cabal-mode :language-id "cabal"))
+                 . ("haskell-language-server-wrapper" "--lsp")))
   (add-to-list 'eglot-server-programs
                '((c-mode c++-mode c-ts-mode c++-ts-mode) .
                  ("clangd"

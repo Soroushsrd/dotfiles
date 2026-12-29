@@ -21,7 +21,9 @@ Emacs launched from the desktop doesn't inherit the login shell's PATH."
 (dolist (dir '("~/.local/share/nvim/mason/bin"
                "~/.local/bin"
                "~/.cargo/bin"      ; emacs-lsp-booster
-               "~/.elan/bin"))     ; lean, lake
+               "~/.elan/bin"       ; lean, lake
+               "~/.cabal/bin"      ; `cabal install'ed tools (e.g. hoogle)
+               "~/.ghcup/bin"))    ; ghc, cabal, stack, haskell-language-server
   (my/add-to-path dir))
 
 

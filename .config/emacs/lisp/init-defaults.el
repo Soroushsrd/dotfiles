@@ -90,7 +90,24 @@
       (cons 'go-module root)))
   (cl-defmethod project-root ((project (head go-module)))
     (cdr project))
-  (add-hook 'project-find-functions #'my/project-find-go))
+  (add-hook 'project-find-functions #'my/project-find-go)
+  ;; Not done with `project-vc-extra-root-markers': "*.cabal" there would match
+  ;; the ~/.cabal directory, and would split a multi-package workspace into one
+  ;; project (and one language server) per package.
+  (defun my/project-find-haskell (dir)
+    "Find the Haskell workspace (cabal.project, stack.yaml) or package of DIR."
+    (when-let* ((root (or (locate-dominating-file
+                           dir (lambda (parent)
+                                 (or (file-exists-p (expand-file-name "cabal.project" parent))
+                                     (file-exists-p (expand-file-name "stack.yaml" parent)))))
+                          (locate-dominating-file
+                           dir (lambda (parent)
+                                 (and (file-directory-p parent)
+                                      (directory-files parent nil "\\`[^.].*\\.cabal\\'" t 1)))))))
+      ;; Same shape as `project-try-vc' returns, so git ignores still apply.
+      (list 'vc (ignore-errors (vc-responsible-backend root)) root)))
+  (setq project-vc-ignores '("dist-newstyle/" ".stack-work/"))  ; for projects without git
+  (add-hook 'project-find-functions #'my/project-find-haskell))
 (setopt xterm-update-cursor t)
 
 (provide 'init-defaults)

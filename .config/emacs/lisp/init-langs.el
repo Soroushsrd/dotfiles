@@ -52,6 +52,92 @@
 ;; Typst formats via eglot (tinymist → typstyle), see "Format on save".
 
 
+;;;; Haskell
+;; ghc, cabal, stack and haskell-language-server come from ghcup.
+;; HLS (via eglot) does diagnostics, completion, docs and formatting;
+;; `interactive-haskell-mode' runs GHCi for the project (cabal/stack/plain).
+(defun my/haskell-close-session (session)
+  "End SESSION: stop GHCi, kill its buffer and close its windows."
+  (let ((buf (haskell-session-get session 'interactive-buffer)))
+    (if (not (buffer-live-p buf))
+        (let ((haskell-session session))
+          (haskell-session-kill t))
+      (delete-windows-on buf)
+      (with-current-buffer buf
+        ;; This hook would ask whether to kill the session we are killing.
+        (remove-hook 'kill-buffer-hook #'haskell-interactive-kill t)
+        (haskell-session-kill)))))
+
+(defun my/haskell-quit ()
+  "Quit this project's GHCi and close its window."
+  (interactive)
+  (my/haskell-close-session
+   (or (haskell-session-maybe)
+       (haskell-session-from-buffer)
+       (user-error "No GHCi session here"))))
+
+(defun my/haskell-process-ended (process)
+  "Close GHCi's window after a clean exit (:quit) of PROCESS.
+If it crashed or failed to start, keep the output and offer a restart."
+  (let ((proc (haskell-process-process process)))
+    (if (and (eq (process-status proc) 'exit)
+             (zerop (process-exit-status proc)))
+        (my/haskell-close-session (haskell-process-session process))
+      (haskell-process-prompt-restart process))))
+
+;; haskell-mode's indenter always moves to the next stop right of point. That
+;; suits repeated TAB, but makes evil's `o' skip column 0 and indent too far.
+(defun my/haskell-indent-line (orig)
+  "Indent a blank line level with its neighbour, as RET does.
+For TAB, non-blank lines and literate Haskell, call ORIG."
+  (if (or (eq this-command 'indent-for-tab-command)
+          haskell-literate
+          (not (save-excursion (beginning-of-line) (looking-at-p "[ \t]*$"))))
+      (funcall orig)
+    (let ((col (save-excursion
+                 (forward-line (if (eq this-command 'evil-open-above) 1 -1))
+                 (current-indentation))))
+      (indent-line-to
+       (haskell-indentation-next-indentation
+        (1- col)
+        (or (ignore-errors
+              (save-excursion (haskell-indentation-find-indentations)))
+            (list col))                 ; unparsable code: just line up
+        'nofail)))))
+
+(defun my/haskell-setup-indent ()
+  "Use `my/haskell-indent-line' in this buffer."
+  (add-function :around (local 'indent-line-function) #'my/haskell-indent-line))
+
+(use-package haskell-mode
+  :defer t                              ; autoloaded for .hs, .lhs, .cabal
+  :hook ((haskell-mode . eglot-ensure)
+         (haskell-mode . interactive-haskell-mode)
+         (haskell-mode . my/haskell-setup-indent)
+         (haskell-cabal-mode . eglot-ensure))
+  :custom
+  (haskell-interactive-popup-errors nil) ; show errors in the GHCi buffer itself
+  (haskell-process-show-debug-tips nil)
+  ;; In a terminal frame GHC would print raw color codes into the GHCi buffer.
+  (haskell-process-wrapper-function (lambda (argv) (append '("env" "TERM=dumb") argv)))
+  :config
+  (setq haskell-process-ended-functions '(my/haskell-process-ended))
+  ;; Leave M-. to eglot; haskell-mode's version needs a running GHCi.
+  (with-eval-after-load 'haskell
+    (keymap-unset interactive-haskell-mode-map "M-." t))
+  ;; Buffer-local leader keys, matching the neovim ones.
+  (my/leader-def
+    :keymaps 'haskell-mode-map
+    "r"   '(:ignore t :which-key "ghci")
+    "r r" '(haskell-interactive-switch :which-key "open GHCi")
+    "r b" '(haskell-process-load-file :which-key "load this file")
+    "r l" '(haskell-process-reload :which-key "reload")
+    "r t" '(haskell-process-do-type :which-key "type at point")
+    "r i" '(haskell-process-do-info :which-key "info at point")
+    "r q" '(my/haskell-quit :which-key "quit GHCi")
+    "s o" '(haskell-hoogle :which-key "search Hoogle")))
+
+
 ;;;; Lean 4
 ;; lean4-mode is built on lsp-mode (not eglot) because its goal/info view
 ;; relies on Lean's LSP extensions. lsp-mode is only started from
@@ -146,6 +232,7 @@
                    'c-mode-hook 'c++-mode-hook                      ; clangd
                    'c-ts-mode-hook 'c++-ts-mode-hook
                    'typst-ts-mode-hook                              ; tinymist
+                   'haskell-mode-hook                               ; HLS (ormolu)
                    'go-ts-mode-hook)                                ; gopls (imports stay manual)
 
 (defun my/auto-cmake-on-save ()
