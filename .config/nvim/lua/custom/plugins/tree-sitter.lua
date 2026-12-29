@@ -6,11 +6,12 @@ local ensure_installed = {
   'bash', 'c', 'cpp', 'cmake', 'make', 'diff', 'html', 'xml', 'css', 'json', 'yaml', 'toml',
   'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc',
   'typescript', 'javascript', 'tsx', 'svelte',
-  'zig', 'go', 'gomod', 'gosum', 'rust', 'nu',
+  'zig', 'go', 'gomod', 'gosum', 'rust', 'nu', 'haskell',
 }
 
 -- Filetypes that keep their non-treesitter indentexpr.
-local indent_disabled = { ruby = true, c = true, cpp = true }
+-- (haskell: nvim-treesitter has no indent queries for it, so every new line would go to column 0)
+local indent_disabled = { ruby = true, c = true, cpp = true, haskell = true }
 -- Filetypes that also keep regex (:syntax) highlighting alongside treesitter.
 local regex_highlight = { ruby = true }
 

@@ -97,10 +97,13 @@ vim.opt.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.opt.scrolloff = 20
 
--- GUI launches (e.g. neovide) don't inherit the shell PATH; lean.nvim needs `lake`.
-local elan_bin = vim.fs.joinpath(vim.env.HOME, '.elan', 'bin')
-if vim.uv.fs_stat(elan_bin) and not vim.env.PATH:find(elan_bin, 1, true) then
-  vim.env.PATH = elan_bin .. ':' .. vim.env.PATH
+-- GUI launches (e.g. neovide) don't inherit the shell PATH; lean.nvim needs `lake`,
+-- haskell-tools.nvim needs ghcup's ghc/cabal/HLS.
+for _, dir in ipairs { '.elan/bin', '.cabal/bin', '.ghcup/bin' } do
+  local bin = vim.fs.joinpath(vim.env.HOME, dir)
+  if vim.uv.fs_stat(bin) and not vim.env.PATH:find(bin, 1, true) then
+    vim.env.PATH = bin .. ':' .. vim.env.PATH
+  end
 end
 
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
