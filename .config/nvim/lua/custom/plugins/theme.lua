@@ -1,6 +1,8 @@
 return {
   -- Colorschemes load on demand: lazy.nvim loads one when :colorscheme names it
   { 'loctvl842/monokai-pro.nvim', lazy = true },
+  { 'loganswartz/selenized.nvim', lazy = true, dependencies = { 'rktjmp/lush.nvim' } },
+  { 'tahayvr/matteblack.nvim', lazy = true },
   { 'EdenEast/nightfox.nvim', lazy = true },
   { 'sainnhe/sonokai', lazy = true },
   { 'folke/tokyonight.nvim', lazy = true },
@@ -34,6 +36,7 @@ return {
           name = 'Monokai Pro Classic',
           colorscheme = 'monokai-pro',
           before = [[
+            vim.o.background = 'dark'
             require('monokai-pro').setup {
               transparent_background = true,
               filter = 'classic',
@@ -51,42 +54,12 @@ return {
           name = 'Cyberdream',
           colorscheme = 'cyberdream',
           before = [[
+            vim.o.background = 'dark'
             require('cyberdream').setup({
               italic_comments = true,
               cache = true,
               transparent = true,
             })
-          ]],
-        },
-
-        -- Nightfox: Duskfox
-        {
-          name = 'Duskfox',
-          colorscheme = 'duskfox',
-          before = [[
-            require('nightfox').setup {
-              options = {
-                transparent = false,
-                terminal_colors = true,
-                dim_inactive = false,
-                module_default = true,
-              },
-            }
-          ]],
-        },
-
-        {
-          name = 'Terafox',
-          colorscheme = 'terafox',
-          before = [[
-            require('nightfox').setup {
-              options = {
-                transparent = false,
-                terminal_colors = true,
-                dim_inactive = false,
-                module_default = true,
-              },
-            }
           ]],
         },
         {
@@ -107,6 +80,7 @@ return {
           name = 'Kanagawa',
           colorscheme = 'kanagawa',
           before = [[
+          vim.o.background = 'dark'
           require('kanagawa').setup {
             theme = "wave",
             transparent = false,
@@ -125,6 +99,7 @@ return {
           }
         ]],
         },
+        { name = 'MatteBlack', colorscheme = 'matteblack' },
         -- Sonokai variants
         {
           name = 'Sonokai Atlantis',
@@ -188,6 +163,17 @@ return {
             vim.o.background = 'dark'
             vim.o.termguicolors = true
           ]],
+        },
+        -- Selenized has no setup(); it picks its variant from 'background'
+        {
+          name = 'Selenized-dark',
+          colorscheme = 'selenized',
+          before = [[ vim.o.background = 'dark' ]],
+        },
+        {
+          name = 'Selenized-light',
+          colorscheme = 'selenized',
+          before = [[ vim.o.background = 'light' ]],
         },
         {
           name = 'Dawnfox',
