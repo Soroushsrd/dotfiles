@@ -46,9 +46,11 @@
 
   ;; ClaudeCode
 
-  "a a" '(claudemacs-transient-menu   :which-key "claudemacs")
-  "a t" '(claudemacs-toggle-buffer    :which-key "toggle claude")
-  "a s" '(claudemacs-switch-to-session :which-key "switch session")
+  "a a" '(agent-shell               :which-key "claude (sends context)")
+  "a t" '(agent-shell-toggle        :which-key "toggle claude")
+  "a s" '(agent-shell-switch-buffer :which-key "switch session")
+  "a n" '(agent-shell-new-shell     :which-key "new session")
+  "a f" '(agent-shell-send-file     :which-key "send file")
 
   ;; Files
   "f p" '((lambda () (interactive) (find-file user-init-file)) :which-key "edit init.el")
@@ -130,32 +132,14 @@
       (kbd "M-k") #'evil-window-up
       (kbd "M-l") #'evil-window-right)))
 
-;; Claude buffer (claudemacs). Claude Code draws fullscreen on the terminal's
-;; alternate screen, so its history lives inside Claude, not in the Emacs buffer.
-;; C-u / C-d send PageUp / PageDown (Claude scrolls half a screen), and M-hjkl
-;; move between windows while typing.  Buffer-local, so other terminals are untouched.
-(defun my/claude-scroll-up ()
-  "Scroll the Claude conversation up half a screen."
-  (interactive)
-  (claudemacs--terminal-send-string "\e[5~"))
-
-(defun my/claude-scroll-down ()
-  "Scroll the Claude conversation down half a screen."
-  (interactive)
-  (claudemacs--terminal-send-string "\e[6~"))
-
-(defun my/claude-buffer-keys ()
-  "Set up scrolling and window navigation in a claudemacs buffer."
-  ;; Normal state too: eat's keymap would otherwise forward M-hjkl to the terminal.
-  (dolist (state '(insert normal))
-    (evil-local-set-key state (kbd "C-u") #'my/claude-scroll-up)
-    (evil-local-set-key state (kbd "C-d") #'my/claude-scroll-down)
-    (evil-local-set-key state (kbd "M-h") #'evil-window-left)
-    (evil-local-set-key state (kbd "M-j") #'evil-window-down)
-    (evil-local-set-key state (kbd "M-k") #'evil-window-up)
-    (evil-local-set-key state (kbd "M-l") #'evil-window-right)))
-
-(add-hook 'claudemacs-startup-hook #'my/claude-buffer-keys)
+;; agent-shell: M-hjkl also moves between windows while typing a prompt.
+;; (Normal state already has it from the global bindings above.)
+(with-eval-after-load 'agent-shell
+  (evil-define-key 'insert agent-shell-mode-map
+    (kbd "M-h") #'evil-window-left
+    (kbd "M-j") #'evil-window-down
+    (kbd "M-k") #'evil-window-up
+    (kbd "M-l") #'evil-window-right))
 
 ;;;; which-key
 (use-package which-key

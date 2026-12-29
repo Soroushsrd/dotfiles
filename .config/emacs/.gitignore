@@ -37,3 +37,6 @@ places.eld
 
 # package.el quickstart cache (regenerated)
 package-quickstart.el
+
+# agent-shell saved sessions (per machine)
+agent-shell/

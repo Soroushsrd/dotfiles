@@ -3,15 +3,24 @@
 ;;; Code:
 
 ;;;; ClaudeCode
+;; Talks to Claude through the `claude-agent-acp' bridge:
+;;   npm install -g @agentclientprotocol/claude-agent-acp
+;; Login is shared with the claude CLI. Keys: SPC a (init-evil.el); the
+;; in-buffer evil bindings come from evil-collection.
+(use-package agent-shell
+  :commands (agent-shell agent-shell-toggle agent-shell-new-shell
+             agent-shell-switch-buffer agent-shell-send-file)
+  :config
+  (setq agent-shell-preferred-agent-config 'claude-code
+        ;; Open beside the code instead of replacing it.
+        agent-shell-display-action
+        '((display-buffer-reuse-window
+           display-buffer-pop-up-window
+           display-buffer-use-some-window)
+          (inhibit-same-window . t))))
+
 (use-package eat
   :commands (eat eat-other-window))
-
-(use-package claudemacs
-  :vc (:url "https://github.com/cpoile/claudemacs")
-  :commands (claudemacs-transient-menu)
-  :config
-  (with-eval-after-load 'eat
-    (setq eat-term-scrollback-size 400000)))
 
 ;;;; File tree — Treemacs
 (use-package treemacs
