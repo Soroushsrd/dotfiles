@@ -44,13 +44,10 @@
   "/"   '(consult-ripgrep :which-key "search project")
   "e"    '(consult-flymake :which-key "diagnostics")
 
-  ;; ClaudeCode
-
-  "a a" '(agent-shell               :which-key "claude (sends context)")
-  "a t" '(agent-shell-toggle        :which-key "toggle claude")
-  "a s" '(agent-shell-switch-buffer :which-key "switch session")
-  "a n" '(agent-shell-new-shell     :which-key "new session")
-  "a f" '(agent-shell-send-file     :which-key "send file")
+  ;; Claude (init-claude.el)
+  "a c" '(my/claude           :which-key "claude (open/focus/hide)")
+  "a s" '(my/claude-send      :which-key "send file/selection")
+  "a x" '(my/claude-interrupt :which-key "interrupt (ESC)")
 
   ;; Files
   "f p" '((lambda () (interactive) (find-file user-init-file)) :which-key "edit init.el")
@@ -131,15 +128,6 @@
       (kbd "M-j") #'evil-window-down
       (kbd "M-k") #'evil-window-up
       (kbd "M-l") #'evil-window-right)))
-
-;; agent-shell: M-hjkl also moves between windows while typing a prompt.
-;; (Normal state already has it from the global bindings above.)
-(with-eval-after-load 'agent-shell
-  (evil-define-key 'insert agent-shell-mode-map
-    (kbd "M-h") #'evil-window-left
-    (kbd "M-j") #'evil-window-down
-    (kbd "M-k") #'evil-window-up
-    (kbd "M-l") #'evil-window-right))
 
 ;;;; which-key
 (use-package which-key

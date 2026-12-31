@@ -51,4 +51,5 @@ Emacs launched from the desktop doesn't inherit the login shell's PATH."
 (my/load "init-org")
 (my/load "init-ui")
 (my/load "init-tools")
+(my/load "init-claude")
 (my/load "init-langs")
